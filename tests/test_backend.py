@@ -20,6 +20,14 @@ class GatewayTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory(); self.app=create_app(self.tmp.name+'/db',{'key-a':'a','key-b':'b'});self.client=TestClient(self.app); self.headers={'Authorization':'Bearer key-a'}
     def tearDown(self): self.tmp.cleanup()
     def send(self,**kw): return self.client.post('/v1/chat/completions',json={'messages':[{'role':'user','content':'12 + 8'}],**kw},headers=self.headers)
+    def test_adaptive_compute(self):
+        r=self.send(compute_mode='adaptive',candidate_budget_microusd=100).json()
+        self.assertEqual(r['choices'][0]['message']['content'],'20')
+        self.assertEqual(r['routing']['compute_mode'],'adaptive')
+        self.assertGreaterEqual(r['routing']['candidate_count'],1)
+        self.assertEqual(r['routing']['verification'],'external-verifier')
+    def test_adaptive_requires_budget(self):
+        self.assertEqual(self.send(compute_mode='adaptive',candidate_budget_microusd=0).status_code,400)
     def test_complete(self):
         r=self.send(); self.assertEqual(r.status_code,200);self.assertEqual(r.json()['choices'][0]['message']['content'],'20')
     def test_stream(self):
