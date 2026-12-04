@@ -28,3 +28,10 @@ cd frontend && npm run build
 Architecture and diagrams: ARCHITECTURE.md. API: API_REFERENCE.md. Security: SECURITY.md and THREAT_MODEL.md. Container setup: DEPLOYMENT.md. Raw benchmark results: experiments/offline/. The 5,000-example arithmetic smoke benchmark is not evidence of real LLM quality or savings; read BENCHMARK_REPORT.md before citing it.
 
 The monorepo separates backend/, frontend/, evaluation/, experiments/, and infra/. No verified public deployment or interface screenshots are available yet. MIT licensed.
+
+## Real local model mode
+With Ollama running and `llama3:8b` installed, launch the backend with:
+```sh
+NEXUS_MODEL_REGISTRY=config/models.local.example.json python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+The model registry includes the zero-tariff local model. Local inference uses actual machine resources and provider-reported token usage. Mock balances/prices are demonstration accounting. Reproduce the recorded local API smoke using `python -m scripts.local_gateway_smoke`.

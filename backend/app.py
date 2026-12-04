@@ -19,6 +19,7 @@ from .compute import Candidate,adaptive_sample
 from .provider_health import ProviderHealth
 from .registry import ModelRegistry
 from .local_gateway import create_local_router
+from .optimization_api import create_optimization_router
 
 class Message(BaseModel):
     role: Literal['system','user','assistant']
@@ -55,6 +56,7 @@ def create_app(db_path=None,keys=None,registry=None):
             if hmac.compare_digest(candidate,digest): return tenant
         raise HTTPException(401,'Invalid API key')
     app.include_router(create_local_router(auth=auth, registry=registry, ledger=ledger))
+    app.include_router(create_optimization_router(auth=auth, registry=registry, ledger=ledger))
     @app.get('/health')
     async def health(): return {'status':'ok','mode':'offline-mock'}
     @app.get('/ready')
@@ -64,7 +66,7 @@ def create_app(db_path=None,keys=None,registry=None):
         except Exception: raise HTTPException(503,'Accounting unavailable')
         return {'status':'ready'}
     @app.get('/v1/models')
-    async def models(tenant=Depends(auth)): return {'object':'list','data':[{**m.as_dict(),'dispatch_enabled':m.provider in ('mock','deterministic-mock') and m.id in MODELS and m.available} for m in registry.list()]}
+    async def models(tenant=Depends(auth)): return {'object':'list','data':[{**m.as_dict(),'dispatch_enabled':m.available and ((m.provider in ('mock','deterministic-mock') and m.id in MODELS) or (m.provider=='ollama' and m.input_price_microusd_per_million==0 and m.output_price_microusd_per_million==0)), 'completion_endpoint':'/v1/local/chat/completions' if m.provider=='ollama' else '/v1/chat/completions'} for m in registry.list()]}
     @app.get('/api/budget')
     async def budget(tenant=Depends(auth)): return ledger.summary(tenant)
     @app.get('/api/overview')
