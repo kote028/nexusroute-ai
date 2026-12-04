@@ -22,3 +22,5 @@ Verified locally on 2026-12-04. This checkpoint does not complete the master pro
 Verified commands: `python -m unittest discover -s tests -v` (17 passing); `python -m unittest discover -s evaluation -v` (6 passing). No full browser end-to-end test, clean install, container run, vulnerability scan or live-provider call has passed yet. Preserve this distinction.
 
 Resume: finish frontend dependency installation/build and browser integration before marking the vertical-slice gate passed. Then add provider protocol and contract-tested adapters with fail-closed accounting; retain offline-only default. Add comprehensive request size enforcement and production authentication before public deployment. See ROADMAP.md for subsequent gates.
+
+Frontend installation failed with registry DNS EAI_AGAIN. The escalated installation approval was aborted, so no lockfile or successful build exists. npm install is a temporary bootstrap command; commit its lockfile and switch to npm ci after installation succeeds.
