@@ -1,0 +1,44 @@
+{
+  "models": [
+    {
+      "id": "mock-small",
+      "provider": "deterministic-mock",
+      "input_price_microusd_per_million": 1000000,
+      "output_price_microusd_per_million": 1000000,
+      "context_window": 8192,
+      "upstream_model": null,
+      "capabilities": [
+        "chat",
+        "stream",
+        "json_object"
+      ],
+      "modalities": [
+        "text"
+      ],
+      "available": true,
+      "simulation": true,
+      "observed_latency_ms": null,
+      "historical_score": null
+    },
+    {
+      "id": "mock-strong",
+      "provider": "deterministic-mock",
+      "input_price_microusd_per_million": 5000000,
+      "output_price_microusd_per_million": 5000000,
+      "context_window": 8192,
+      "upstream_model": null,
+      "capabilities": [
+        "chat",
+        "stream",
+        "json_object"
+      ],
+      "modalities": [
+        "text"
+      ],
+      "available": true,
+      "simulation": true,
+      "observed_latency_ms": null,
+      "historical_score": null
+    }
+  ]
+}

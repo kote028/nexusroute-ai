@@ -16,6 +16,8 @@ from .reliability import Executor, Operation, CircuitBreaker
 from .ledger import Ledger,BudgetError,Conflict
 from .providers import MODELS,MockProvider,route
 from .compute import Candidate,adaptive_sample
+from .provider_health import ProviderHealth
+from .registry import ModelRegistry
 
 class Message(BaseModel):
     role: Literal['system','user','assistant']
@@ -32,7 +34,8 @@ class Completion(BaseModel):
     max_candidates: int=Field(default=3,ge=1,le=8)
     response_format: dict | None = None
 
-def create_app(db_path=None,keys=None):
+def create_app(db_path=None,keys=None,registry=None):
+    registry=registry or ModelRegistry.load()
     app=FastAPI(title='NexusRoute AI',version='0.1.0')
     app.add_middleware(BodyLimit)
     ledger=Ledger(db_path or os.getenv('NEXUS_DB','nexusroute.sqlite3'))
@@ -41,6 +44,7 @@ def create_app(db_path=None,keys=None):
     hashes={hashlib.sha256(k.encode()).hexdigest():v for k,v in keys.items()}
     for tenant in hashes.values(): ledger.provision(tenant)
     app.state.ledger=ledger
+    health_state=ProviderHealth()
     breaker=CircuitBreaker()
     executor=Executor(max_calls=2,deadline_seconds=5)
     async def auth(authorization: str=Header(default='')):
@@ -58,12 +62,12 @@ def create_app(db_path=None,keys=None):
         except Exception: raise HTTPException(503,'Accounting unavailable')
         return {'status':'ready'}
     @app.get('/v1/models')
-    async def models(tenant=Depends(auth)): return {'object':'list','data':[asdict(m) for m in MODELS.values()]}
+    async def models(tenant=Depends(auth)): return {'object':'list','data':[{**m.as_dict(),'dispatch_enabled':m.provider in ('mock','deterministic-mock') and m.id in MODELS and m.available} for m in registry.list()]}
     @app.get('/api/budget')
     async def budget(tenant=Depends(auth)): return ledger.summary(tenant)
     @app.get('/api/overview')
     async def overview(tenant=Depends(auth)):
-        return {**ledger.summary(tenant),'providers':[{'id':'deterministic-mock','status':'healthy'}],'mode':'offline-mock'}
+        return {**ledger.summary(tenant),'providers':[{**health_state.snapshot('deterministic-mock'),'circuit_state':breaker.state}],'mode':'offline-mock'}
     @app.post('/v1/chat/completions')
     async def chat(body:Completion,tenant=Depends(auth),idempotency_key:str=Header(default='')):
         if body.response_format is not None and body.response_format.get('type') != 'json_object':
@@ -71,10 +75,17 @@ def create_app(db_path=None,keys=None):
         prompt='\n'.join(m.content for m in body.messages)
         input_tokens=len(prompt.encode()) # conservative mock accounting units, not tokenizer estimates
         model,metadata=route(prompt,body.model,body.routing_mode)
-        if input_tokens+body.max_tokens>model.context_window: raise HTTPException(400,'Context window exceeded')
+        try: specification=registry.get(model.id)
+        except KeyError: raise HTTPException(503,'Selected model not configured')
+        if not specification.available or specification.provider not in ('mock','deterministic-mock'):
+            raise HTTPException(503,'Selected model not enabled')
+        required='json_object' if body.response_format else 'chat'
+        if required not in specification.capabilities or (body.stream and 'stream' not in specification.capabilities):
+            raise HTTPException(400,'Model does not support requested capability')
+        if input_tokens+body.max_tokens>specification.context_window: raise HTTPException(400,'Context window exceeded')
         if body.compute_mode == 'adaptive' and body.candidate_budget_microusd <= 0:
             raise HTTPException(400, 'Adaptive compute requires a positive candidate budget')
-        per_candidate_max=(input_tokens+body.max_tokens)*model.price_per_token
+        per_candidate_max=specification.cost(input_tokens,body.max_tokens)
         estimate=per_candidate_max
         if body.compute_mode == 'adaptive':
             if body.candidate_budget_microusd < per_candidate_max:
@@ -87,6 +98,7 @@ def create_app(db_path=None,keys=None):
         except Conflict as e: raise HTTPException(409,str(e))
         if cached: result=json.loads(cached)
         else:
+            started=time.monotonic()
             try:
                 if body.compute_mode == 'adaptive':
                     aggregate_output=0
@@ -97,7 +109,7 @@ def create_app(db_path=None,keys=None):
                         text=await Executor(max_calls=1,deadline_seconds=5).run([Operation('deterministic-mock', lambda: MockProvider().complete(prompt,body.max_tokens), breaker, timeout=2, mock=True, retry_safe=True)])
                         aggregate_output+=len(text.split())
                         price=model.price_per_token
-                        return Candidate(text, max(1,(input_tokens+len(text.split()))*price))
+                        return Candidate(text, specification.cost(input_tokens,len(text.split())))
                     def verify_arithmetic(text):
                         try:
                             import re
@@ -116,7 +128,7 @@ def create_app(db_path=None,keys=None):
                     answer=json.dumps({'answer': answer},separators=(',', ':'))
                     metadata['structured_output']='mock-json-envelope'
                 output_tokens=len(answer.split())
-                actual=(input_tokens+output_tokens)*model.price_per_token
+                actual=specification.cost(input_tokens,output_tokens)
                 if body.compute_mode == 'adaptive':
                     actual = metadata['candidate_spend_microusd']
                     input_tokens *= calls
@@ -124,14 +136,18 @@ def create_app(db_path=None,keys=None):
                 metadata.update(estimated_cost_microusd=estimate,actual_cost_microusd=actual)
                 result={'id':'chatcmpl-'+rid,'object':'chat.completion','created':int(time.time()),'model':model.id,'choices':[{'index':0,'message':{'role':'assistant','content':answer},'finish_reason':'stop'}],'usage':{'prompt_tokens':input_tokens,'completion_tokens':output_tokens,'total_tokens':input_tokens+output_tokens},'routing':metadata}
                 ledger.finish(rid,actual,json.dumps(result))
+                health_state.record('deterministic-mock',success=True,latency_ms=(time.monotonic()-started)*1000)
             except BaseException:
+                health_state.record('deterministic-mock',success=False,latency_ms=(time.monotonic()-started)*1000)
                 ledger.finish(rid,0)
                 raise
         if not body.stream: return result
         async def events():
             # Mock completes and reconciles before transport; delivery cancellation does not refund compute.
-            for word in result['choices'][0]['message']['content'].split():
-                yield 'data: '+json.dumps({'id':result['id'],'object':'chat.completion.chunk','model':result['model'],'choices':[{'index':0,'delta':{'content':word+' '},'finish_reason':None}]})+'\n\n'
+            content=result['choices'][0]['message']['content']
+            for offset in range(0,len(content),64):
+                word=content[offset:offset+64]
+                yield 'data: '+json.dumps({'id':result['id'],'object':'chat.completion.chunk','model':result['model'],'choices':[{'index':0,'delta':{'content':word},'finish_reason':None}]})+'\n\n'
                 await asyncio.sleep(0)
             yield 'data: '+json.dumps({'id':result['id'],'choices':[{'index':0,'delta':{},'finish_reason':'stop'}],'usage':result['usage'],'routing':result['routing']})+'\n\n'
             yield 'data: [DONE]\n\n'

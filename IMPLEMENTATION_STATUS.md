@@ -4,7 +4,7 @@ Latest verified runtime baseline: ae10ea0, 53 backend tests, 6 evaluation tests,
 | Phase | Classification | Evidence and outstanding work |
 |---|---|---|
 | 1 Architecture/setup | Implemented and verified by source review | docs/PHASE_1_ACCEPTANCE.md; diagram rendering not tested |
-| 2 Gateway | Partially implemented — active | Mock JSON/SSE, limits, reliability primitives and three offline-tested HTTP adapters; live dispatch, Ollama, provider streaming, native JSON schema and configurable registry pending |
+| 2 Gateway | Partially implemented — active | Mock JSON/SSE, limits, reliability primitives and three offline-tested HTTP adapters; Ollama and OpenAI-compatible streaming contract-tested; registry pricing/capabilities integrated for mocks. Live dispatch, other provider streams and gateway native JSON schema pending |
 | 3 Routing | Partially implemented | Rules/cheapest/strongest modes; learned/semantic models, calibration and datasets pending |
 | 4 Compute | Partially implemented | Bounded candidate sampling, pre-dispatch affordability and arithmetic verifier; search, broader verification and quality experiments pending |
 | 5 Optimization | Partially implemented | Pareto and replay utilities; runtime optimizer pending |
