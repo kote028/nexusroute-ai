@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    environment:
+      NEXUS_DB: /data/nexus.sqlite3
+      NEXUS_API_KEYS: '{"demo-key":"demo"}'
+    volumes:
+      - ledger:/data
+    ports:
+      - '127.0.0.1:8000:8000'
+    restart: unless-stopped
+  frontend:
+    environment:
+      GATEWAY_URL: http://backend:8000
+    build:
+      context: .
+      dockerfile: infra/frontend.Dockerfile
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      - backend
+volumes:
+  ledger:

@@ -1,0 +1,24 @@
+# Implementation status and resume checkpoint
+Verified locally on 2026-12-04. This checkpoint does not complete the master project.
+
+| Phase | Classification | Evidence / remaining work |
+|---|---|---|
+| 1 Architecture | Partially implemented | Modular repository, diagrams, decisions and roadmap present; full component design pending |
+| 2 Gateway | Partially implemented | Mock JSON/SSE, registry, limits and timeout; no real adapters, JSON schema, breaker or fallback |
+| 3 Routing | Partially implemented | Rules, cheapest and strongest modes tested; ML, embeddings, calibration absent |
+| 4 Adaptive compute | Not implemented | No candidate orchestration or verifier |
+| 5 Optimization | Partially implemented | Offline Pareto/replay helpers tested; runtime optimizer absent |
+| 6 State | Partially implemented | SQLite atomic reservations, audit, rollback, tenant idempotency tested; Redis, PostgreSQL, organization/day/month quotas absent |
+| 7 Caching | Not implemented | Idempotent replay is not semantic caching |
+| 8 Evaluation | Partially implemented | 5000 synthetic arithmetic cases, 15000 mock calls, raw results and bootstrap; diverse datasets and live comparisons absent |
+| 9 Security | Partially implemented | Bearer hashes, tenant identity, validation; no RBAC, rotation, rate limiting or comprehensive redaction |
+| 10 Frontend | Implemented but not fully verified | Next.js overview/playground/registry/budget/developer pages; dependency/build verification pending; other requested pages absent |
+| 11 Observability/load | Not implemented | No OTel/Prometheus/Grafana or 1000-client evidence |
+| 12 Infrastructure | Partially implemented | Docker/Compose/CI files unverified; public deployment blocked by hosting/account configuration |
+| 13 Targets | Partially implemented | Budget and tenant tests pass; coverage and live quality/cost targets not measured |
+| 14 Documentation | Partially implemented | Core documents present; screenshots, full interview kit and final portfolio not ready |
+| 15 Independent audit | Not implemented | Coordinator reviewed backend and reran tests; not independent exhaustive audit |
+
+Verified commands: `python -m unittest discover -s tests -v` (17 passing); `python -m unittest discover -s evaluation -v` (6 passing). No full browser end-to-end test, clean install, container run, vulnerability scan or live-provider call has passed yet. Preserve this distinction.
+
+Resume: finish frontend dependency installation/build and browser integration before marking the vertical-slice gate passed. Then add provider protocol and contract-tested adapters with fail-closed accounting; retain offline-only default. Add comprehensive request size enforcement and production authentication before public deployment. See ROADMAP.md for subsequent gates.

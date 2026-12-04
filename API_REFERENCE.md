@@ -1,0 +1,17 @@
+# API reference
+Interactive schema: http://127.0.0.1:8000/docs while the backend runs.
+Authenticated requests use `Authorization: Bearer demo-key` in offline development.
+
+- `GET /health`: offline service liveness.
+- `GET /v1/models`: deterministic model registry.
+- `GET /api/budget`: authenticated tenant ledger summary.
+- `GET /api/overview`: authenticated tenant request/spending state.
+- `POST /v1/chat/completions`: messages, model (`auto`, `mock-small`, `mock-strong`), routing_mode (`balanced`, `minimum_cost`, `maximum_quality`), max_tokens, budget_microusd, stream.
+
+Optional `Idempotency-Key` identifies a tenant-scoped operation. Changed payloads must conflict. Costs are integer simulated microdollars. Token accounting uses conservative mock units, not a real model tokenizer. SSE transmits buffered mock output; it does not represent upstream first-token performance.
+
+```sh
+curl http://127.0.0.1:8000/v1/chat/completions \
+ -H 'Authorization: Bearer demo-key' -H 'Content-Type: application/json' \
+ -d '{"messages":[{"role":"user","content":"What is 12 + 7?"}],"stream":true}'
+```

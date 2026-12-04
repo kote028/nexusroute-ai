@@ -1,0 +1,4 @@
+# Research scope
+The current rule router is original prototype glue, not a reproduction of RouteLLM. RouteLLM learns routing from preference data: https://arxiv.org/abs/2406.18665 . Adaptive test-time compute motivates future bounded candidate allocation: https://arxiv.org/abs/2408.03314 . Both original abstracts were consulted. No trained preference model, process reward model, or paper-level reproduction is claimed.
+
+Synthetic arithmetic evaluates plumbing and deterministic policy behavior only. Programmed mock capability differences make quality/cost tradeoffs partly construction-dependent. A valid research conclusion requires diverse licensed tasks, deduplicated training/validation/test splits, calibration, paired uncertainty estimates, authorized live measurements and ablations. No optimization on held-out tasks is permitted.

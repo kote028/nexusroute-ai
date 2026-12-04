@@ -1,0 +1,4 @@
+# Threat model
+Trust boundaries: browser → gateway → ledger → provider. A tenant must not choose another tenant through request JSON. Authentication resolves tenant identity. Idempotency and balances must be tenant scoped. Concurrent requests can race; reserve under a write transaction before provider dispatch. Failed requests must release reservations without charging twice.
+
+Residual risks: demo credentials are public by design; no public deployment is safe with them. SQLite availability and local disk integrity are assumed. Upstream billing can exceed estimates if usage semantics differ; live providers remain disabled. Prompt injection is not solved by routing. No arbitrary URL adapter or generated-code execution is enabled. Distributed rate limiting, comprehensive redaction, organization roles, audit retention, crash recovery and operational secret management remain audit items.

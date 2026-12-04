@@ -1,0 +1,87 @@
+{
+  "kind": "synthetic_mock_only",
+  "hardware": {
+    "platform": "Linux-7.3.6-arch1-1-x86_64-with-glibc2.44",
+    "processor": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "logical_cpus": 12,
+    "python": "3.14.10"
+  },
+  "dataset": {
+    "version": "original-arithmetic-v1",
+    "seed": 20261204,
+    "count": 5000,
+    "sha256": "4d95c9873ebc6434226f55c400a5f22217369014eab01a7f8b05686979cbedf1"
+  },
+  "bootstrap": {
+    "seed": 42,
+    "replicates": 500,
+    "method": "percentile paired where applicable"
+  },
+  "policies": {
+    "cheapest": {
+      "n": 5000,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        1.0,
+        1.0
+      ],
+      "simulated_cost": 25000,
+      "mean_routing_ms": 0.0007085899999999999,
+      "routing_p95_ms": 0.001019,
+      "end_to_end_p50_ms": 0.0030415,
+      "end_to_end_p95_ms": 0.004313900000000003,
+      "end_to_end_p99_ms": 0.005586110000000003
+    },
+    "strongest": {
+      "n": 5000,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        1.0,
+        1.0
+      ],
+      "simulated_cost": 125000,
+      "mean_routing_ms": 0.0006923316,
+      "routing_p95_ms": 0.0009782000000000007,
+      "end_to_end_p50_ms": 0.003008,
+      "end_to_end_p95_ms": 0.004280650000000002,
+      "end_to_end_p99_ms": 0.00549844000000001
+    },
+    "rules": {
+      "n": 5000,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        1.0,
+        1.0
+      ],
+      "simulated_cost": 25000,
+      "mean_routing_ms": 0.0007148699999999999,
+      "routing_p95_ms": 0.0010230500000000002,
+      "end_to_end_p50_ms": 0.003004,
+      "end_to_end_p95_ms": 0.004353450000000002,
+      "end_to_end_p99_ms": 0.005674230000000005
+    }
+  },
+  "paired_accuracy_difference": {
+    "cheapest": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "rules": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "limitations": [
+    "Identical deterministic arithmetic providers; no real-model quality comparison.",
+    "Sequential in-process measurements exclude HTTP, database, frontend and real inference.",
+    "Fixed policy ordering and shared host load may bias tiny latency measurements; no latency confidence intervals.",
+    "Synthetic tariffs 1/5 per whitespace accounting unit; not dollars or real savings.",
+    "One narrow task family; not 5000 diverse benchmark examples."
+  ]
+}
