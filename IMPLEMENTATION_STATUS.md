@@ -24,3 +24,6 @@ Verified commands: `python -m unittest discover -s tests -v` (17 passing); `pyth
 Resume: finish frontend dependency installation/build and browser integration before marking the vertical-slice gate passed. Then add provider protocol and contract-tested adapters with fail-closed accounting; retain offline-only default. Add comprehensive request size enforcement and production authentication before public deployment. See ROADMAP.md for subsequent gates.
 
 Frontend installation failed with registry DNS EAI_AGAIN. The escalated installation approval was aborted, so no lockfile or successful build exists. npm install is a temporary bootstrap command; commit its lockfile and switch to npm ci after installation succeeds.
+
+## Continuation checkpoint
+Frontend initial installation succeeded after network approval; npm audit identified 2 high and 1 critical findings. Patched Next.js installation is in progress; do not serve the old version publicly. Added body-size enforcement before JSON parsing and integrated bounded retry/circuit protection for safe mock operations. Backend suite: 31 tests passing; evaluation suite: 6 passing. Reliability is process-local and not paid-provider fallback.

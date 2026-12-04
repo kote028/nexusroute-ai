@@ -11,6 +11,8 @@ from dataclasses import asdict
 from fastapi import FastAPI,Header,HTTPException,Depends
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel,Field
+from .limits import BodyLimit
+from .reliability import Executor, Operation, CircuitBreaker
 from .ledger import Ledger,BudgetError,Conflict
 from .providers import MODELS,MockProvider,route
 
@@ -27,12 +29,15 @@ class Completion(BaseModel):
 
 def create_app(db_path=None,keys=None):
     app=FastAPI(title='NexusRoute AI',version='0.1.0')
+    app.add_middleware(BodyLimit)
     ledger=Ledger(db_path or os.getenv('NEXUS_DB','nexusroute.sqlite3'))
     # Production requires explicit key configuration. Demo is offline-only.
     keys=keys if keys is not None else json.loads(os.getenv('NEXUS_API_KEYS','{"demo-key":"demo"}'))
     hashes={hashlib.sha256(k.encode()).hexdigest():v for k,v in keys.items()}
     for tenant in hashes.values(): ledger.provision(tenant)
     app.state.ledger=ledger
+    breaker=CircuitBreaker()
+    executor=Executor(max_calls=2,deadline_seconds=5)
     async def auth(authorization: str=Header(default='')):
         if not authorization.startswith('Bearer '): raise HTTPException(401,'Bearer authentication required')
         candidate=hashlib.sha256(authorization.removeprefix('Bearer ').encode()).hexdigest()
@@ -69,7 +74,7 @@ def create_app(db_path=None,keys=None):
         if cached: result=json.loads(cached)
         else:
             try:
-                answer=await asyncio.wait_for(MockProvider().complete(prompt,body.max_tokens),timeout=5)
+                answer=await executor.run([Operation('deterministic-mock', lambda: MockProvider().complete(prompt,body.max_tokens), breaker, timeout=2, mock=True, retry_safe=True)])
                 output_tokens=len(answer.split())
                 actual=(input_tokens+output_tokens)*model.price_per_token
                 metadata.update(estimated_cost_microusd=estimate,actual_cost_microusd=actual)
