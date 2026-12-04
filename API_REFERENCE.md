@@ -16,4 +16,6 @@ curl http://127.0.0.1:8000/v1/chat/completions \
  -d '{"messages":[{"role":"user","content":"What is 12 + 7?"}],"stream":true}'
 ```
 
-Adaptive compute options: `compute_mode: adaptive`, `candidate_budget_microusd` (positive hard cap), and `max_candidates` (1–8). The offline orchestrator samples deterministic mock outputs sequentially and stops when an independent arithmetic verifier accepts a result. Other prompts remain unverified and use deterministic majority selection. This feature is a demonstration, not a trained verifier or model quality improvement. Accounting reserves the base maximum plus candidate budget and reconciles the mock estimate.
+Adaptive compute options: `compute_mode: adaptive`, `candidate_budget_microusd` (positive hard cap), and `max_candidates` (1–8). The offline orchestrator samples deterministic mock outputs sequentially and stops when an independent arithmetic verifier accepts a result. Other prompts remain unverified and use deterministic majority selection. This feature is a demonstration, not a trained verifier or model quality improvement. Accounting reserves the lesser of the candidate budget and maximum candidate count times per-call maximum. Calls dispatch only when the remaining budget covers their maximum cost. Each executed candidate is charged once; usage sums all candidates.
+
+`response_format: {"type":"json_object"}` returns the explicit mock envelope `{"answer":"..."}`. Native JSON Schema generation is unsupported and rejected. Playground controls expose adaptive mode, candidate count and candidate budget.

@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from typing import Callable, Awaitable
 import asyncio
+import math
 
 @dataclass(frozen=True)
 class Candidate:
@@ -17,17 +18,19 @@ class ComputeResult:
     stopped_early: bool
     verifier: str
 
-async def adaptive_sample(sample: Callable[[], Awaitable[Candidate]], verify: Callable[[str], bool], *, budget_microusd: int, max_candidates: int=3, deadline_seconds: float=10.0) -> ComputeResult:
+async def adaptive_sample(sample: Callable[[], Awaitable[Candidate]], verify: Callable[[str], bool], *, budget_microusd: int, max_candidate_cost_microusd: int, max_candidates: int=3, deadline_seconds: float=10.0) -> ComputeResult:
     """Sample sequentially, stop on independently verified answer or hard bounds."""
     if type(budget_microusd) is not int or budget_microusd < 0: raise ValueError('invalid budget')
     if type(max_candidates) is not int or not 1 <= max_candidates <= 8: raise ValueError('candidate bound must be 1..8')
-    if deadline_seconds <= 0: raise ValueError('deadline must be positive')
+    if type(max_candidate_cost_microusd) is not int or max_candidate_cost_microusd <= 0: raise ValueError('invalid maximum candidate cost')
+    if not math.isfinite(deadline_seconds) or deadline_seconds <= 0: raise ValueError('deadline must be positive')
     pool=[]; spent=0; stopped=False
     async with asyncio.timeout(deadline_seconds):
         for _ in range(max_candidates):
+            if spent + max_candidate_cost_microusd > budget_microusd: break
             candidate=await sample()
             if type(candidate.cost_microusd) is not int or candidate.cost_microusd < 0: raise ValueError('invalid candidate cost')
-            if spent+candidate.cost_microusd > budget_microusd: break
+            if candidate.cost_microusd > max_candidate_cost_microusd: raise ValueError('provider exceeded declared maximum cost')
             spent+=candidate.cost_microusd
             is_valid=bool(verify(candidate.answer))
             pool.append((candidate.answer,is_valid))

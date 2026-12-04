@@ -74,9 +74,12 @@ def create_app(db_path=None,keys=None):
         if input_tokens+body.max_tokens>model.context_window: raise HTTPException(400,'Context window exceeded')
         if body.compute_mode == 'adaptive' and body.candidate_budget_microusd <= 0:
             raise HTTPException(400, 'Adaptive compute requires a positive candidate budget')
-        estimate=(input_tokens+body.max_tokens)*model.price_per_token
+        per_candidate_max=(input_tokens+body.max_tokens)*model.price_per_token
+        estimate=per_candidate_max
         if body.compute_mode == 'adaptive':
-            estimate += body.candidate_budget_microusd
+            if body.candidate_budget_microusd < per_candidate_max:
+                raise HTTPException(402, 'Candidate budget cannot reserve one maximum-cost call')
+            estimate=min(body.candidate_budget_microusd, per_candidate_max*body.max_candidates)
         if estimate>body.budget_microusd: raise HTTPException(402,'Request budget exceeded')
         fingerprint=hashlib.sha256(body.model_dump_json().encode()).hexdigest()
         try: rid,cached=ledger.reserve(tenant,idempotency_key or str(uuid.uuid4()),fingerprint,estimate)
@@ -86,12 +89,13 @@ def create_app(db_path=None,keys=None):
         else:
             try:
                 if body.compute_mode == 'adaptive':
+                    aggregate_output=0
                     calls=0
                     async def sample_candidate():
-                        nonlocal calls
+                        nonlocal calls, aggregate_output
                         calls+=1
-                        text=await executor.run([Operation('deterministic-mock', lambda: MockProvider().complete(prompt,body.max_tokens), breaker, timeout=2, mock=True, retry_safe=True)])
-                        # Each mock call reserves one model's configured cost; overshoot is rejected by orchestrator.
+                        text=await Executor(max_calls=1,deadline_seconds=5).run([Operation('deterministic-mock', lambda: MockProvider().complete(prompt,body.max_tokens), breaker, timeout=2, mock=True, retry_safe=True)])
+                        aggregate_output+=len(text.split())
                         price=model.price_per_token
                         return Candidate(text, max(1,(input_tokens+len(text.split()))*price))
                     def verify_arithmetic(text):
@@ -102,17 +106,21 @@ def create_app(db_path=None,keys=None):
                             a,op,b=m.groups(); expected=str({'+':lambda:int(a)+int(b),'-':lambda:int(a)-int(b),'*':lambda:int(a)*int(b)}[op]())
                             return text.strip()==expected
                         except Exception:return False
-                    result_compute=await adaptive_sample(sample_candidate,verify_arithmetic,budget_microusd=body.candidate_budget_microusd,max_candidates=body.max_candidates,deadline_seconds=5)
+                    result_compute=await adaptive_sample(sample_candidate,verify_arithmetic,budget_microusd=estimate,max_candidate_cost_microusd=per_candidate_max,max_candidates=body.max_candidates,deadline_seconds=5)
                     answer=result_compute.answer
                     metadata.update(compute_mode='adaptive',candidate_count=result_compute.candidates,candidate_spend_microusd=result_compute.spent_microusd,verification=result_compute.verifier,early_stop=result_compute.stopped_early)
                 else:
                     answer=await executor.run([Operation('deterministic-mock', lambda: MockProvider().complete(prompt,body.max_tokens), breaker, timeout=2, mock=True, retry_safe=True)])
                 if body.response_format is not None:
-                    try: json.loads(answer)
-                    except ValueError: raise HTTPException(502, 'Provider response was not valid JSON') from None
+                    # Explicit mock JSON envelope, not provider-native schema generation.
+                    answer=json.dumps({'answer': answer},separators=(',', ':'))
+                    metadata['structured_output']='mock-json-envelope'
                 output_tokens=len(answer.split())
                 actual=(input_tokens+output_tokens)*model.price_per_token
-                if body.compute_mode == 'adaptive': actual += metadata['candidate_spend_microusd']
+                if body.compute_mode == 'adaptive':
+                    actual = metadata['candidate_spend_microusd']
+                    input_tokens *= calls
+                    output_tokens = aggregate_output
                 metadata.update(estimated_cost_microusd=estimate,actual_cost_microusd=actual)
                 result={'id':'chatcmpl-'+rid,'object':'chat.completion','created':int(time.time()),'model':model.id,'choices':[{'index':0,'message':{'role':'assistant','content':answer},'finish_reason':'stop'}],'usage':{'prompt_tokens':input_tokens,'completion_tokens':output_tokens,'total_tokens':input_tokens+output_tokens},'routing':metadata}
                 ledger.finish(rid,actual,json.dumps(result))
