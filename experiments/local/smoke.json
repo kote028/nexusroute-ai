@@ -1,0 +1,40 @@
+{
+  "kind": "live-local-smoke",
+  "model": "llama3:8b",
+  "model_id": "365c0bd3c000",
+  "hardware": "Linux-7.3.6-arch1-1-x86_64-with-glibc2.44",
+  "records": [
+    {
+      "task": "arithmetic",
+      "answer": "42",
+      "expected": "42",
+      "exact_match": true,
+      "latency_seconds": 7.114839289999509,
+      "input_tokens": 24,
+      "output_tokens": 2
+    },
+    {
+      "task": "classification",
+      "answer": "Positive",
+      "expected": "positive",
+      "exact_match": true,
+      "latency_seconds": 2.057021765999707,
+      "input_tokens": 28,
+      "output_tokens": 2
+    },
+    {
+      "task": "extraction",
+      "answer": "Paris",
+      "expected": "Paris",
+      "exact_match": true,
+      "latency_seconds": 2.0352822970007765,
+      "input_tokens": 26,
+      "output_tokens": 2
+    }
+  ],
+  "limitations": [
+    "Three hand-written smoke cases, not a representative benchmark",
+    "No cost or baseline comparison; no quality-retention claim",
+    "Local CPU/GPU configuration not controlled"
+  ]
+}

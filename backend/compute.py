@@ -22,7 +22,7 @@ async def adaptive_sample(sample: Callable[[], Awaitable[Candidate]], verify: Ca
     """Sample sequentially, stop on independently verified answer or hard bounds."""
     if type(budget_microusd) is not int or budget_microusd < 0: raise ValueError('invalid budget')
     if type(max_candidates) is not int or not 1 <= max_candidates <= 8: raise ValueError('candidate bound must be 1..8')
-    if type(max_candidate_cost_microusd) is not int or max_candidate_cost_microusd <= 0: raise ValueError('invalid maximum candidate cost')
+    if type(max_candidate_cost_microusd) is not int or max_candidate_cost_microusd < 0: raise ValueError('invalid maximum candidate cost')
     if not math.isfinite(deadline_seconds) or deadline_seconds <= 0: raise ValueError('deadline must be positive')
     pool=[]; spent=0; stopped=False
     async with asyncio.timeout(deadline_seconds):

@@ -22,3 +22,12 @@ Latest verified runtime baseline: ae10ea0, 53 backend tests, 6 evaluation tests,
 The npm audit after Next.js 15.5.29, PostCSS 8.5.23 and Sharp 0.35.5 updates reported zero vulnerabilities at that run, not a permanent security guarantee. Dependency lock exists; use npm ci.
 
 Accounting correction in ae10ea0 replaced post-dispatch affordability checks and removed duplicate selected-answer charges. Adaptive requests now require per-call maximum funding before dispatch, disable automatic candidate retries, and aggregate usage. Mock failures roll back; paid billing uncertainty still needs a separate lifecycle. JSON-object mode is a labeled mock envelope, not native schema generation. See ROADMAP.md for phase acceptance gates and exact next work.
+
+## Recovery milestone — 2026-12-05
+- Recovered and reviewed code after parallel agents hit service usage limits. Requirement matrix: docs/REQUIREMENTS_MATRIX.md (269 rows; 57 verified at baseline b41d464). Independent review is explicitly incomplete in docs/AUDIT_REPORT.md.
+- Integrated authenticated /v1/local/chat/completions via backend/local_gateway.py. Registered zero-tariff Ollama models support JSON and genuine provider SSE, final usage, idempotent ledger commit and cleanup. Paid dispatch remains disabled.
+- backend/optimizer.py implements provenance-required predictions, normalized configurable utility, six policy modes, hard compatibility/budget/deadline/context/output constraints and Pareto selection. It is a tested library, not the active automatic gateway router.
+- Fixed zero-price adaptive candidates and bounded frontend proxy uploads before buffering beyond 64 KiB.
+- Verification: 100 backend tests and 6 evaluation tests pass; frontend production build passes. Real llama3:8b local smoke: three direct prompts passed; one application streaming request passed with idempotent replay and a single ledger commit. Commands: python scripts/ollama_smoke.py; python -m scripts.local_gateway_smoke. Raw outcomes: experiments/local/.
+- External resources: Ollama and llama3:8b are available; Docker is not installed. No paid provider calls made. sklearn/xgboost/torch/redis Python clients were absent at inspection; installing them and training/infrastructure work remain pending, not completed.
+- Next: independently review new acceptance rows, add local-model UI selection, trained routing artifacts with licensed data, optimizer API integration, PostgreSQL/Redis and caching. All original requirements remain in scope.

@@ -18,6 +18,7 @@ from .providers import MODELS,MockProvider,route
 from .compute import Candidate,adaptive_sample
 from .provider_health import ProviderHealth
 from .registry import ModelRegistry
+from .local_gateway import create_local_router
 
 class Message(BaseModel):
     role: Literal['system','user','assistant']
@@ -53,6 +54,7 @@ def create_app(db_path=None,keys=None,registry=None):
         for digest,tenant in hashes.items():
             if hmac.compare_digest(candidate,digest): return tenant
         raise HTTPException(401,'Invalid API key')
+    app.include_router(create_local_router(auth=auth, registry=registry, ledger=ledger))
     @app.get('/health')
     async def health(): return {'status':'ok','mode':'offline-mock'}
     @app.get('/ready')

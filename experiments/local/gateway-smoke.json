@@ -1,0 +1,18 @@
+{
+  "kind": "live-local-gateway-smoke",
+  "model": "llama3:8b",
+  "answer": "42",
+  "usage": {
+    "prompt_tokens": 24,
+    "completion_tokens": 2,
+    "total_tokens": 26
+  },
+  "elapsed_seconds": 6.973437461998401,
+  "idempotency_replay_equal": true,
+  "committed_requests": 1,
+  "transport": "ASGI application + real local Ollama HTTP",
+  "limitations": [
+    "One example; no quality/cost benchmark",
+    "ASGI buffering does not measure time to first token"
+  ]
+}
