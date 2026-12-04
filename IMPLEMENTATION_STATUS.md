@@ -4,7 +4,7 @@ Verified locally on 2026-12-04. This checkpoint does not complete the master pro
 | Phase | Classification | Evidence / remaining work |
 |---|---|---|
 | 1 Architecture | Partially implemented | Modular repository, diagrams, decisions and roadmap present; full component design pending |
-| 2 Gateway | Partially implemented | Mock JSON/SSE, registry, limits and timeout; no real adapters, JSON schema, breaker or fallback |
+| 2 Gateway | Partially implemented | Mock JSON/SSE, registry, limits and timeout; three HTTP adapter contracts verified offline; no live dispatch, JSON schema or paid fallback |
 | 3 Routing | Partially implemented | Rules, cheapest and strongest modes tested; ML, embeddings, calibration absent |
 | 4 Adaptive compute | Not implemented | No candidate orchestration or verifier |
 | 5 Optimization | Partially implemented | Offline Pareto/replay helpers tested; runtime optimizer absent |
@@ -12,7 +12,7 @@ Verified locally on 2026-12-04. This checkpoint does not complete the master pro
 | 7 Caching | Not implemented | Idempotent replay is not semantic caching |
 | 8 Evaluation | Partially implemented | 5000 synthetic arithmetic cases, 15000 mock calls, raw results and bootstrap; diverse datasets and live comparisons absent |
 | 9 Security | Partially implemented | Bearer hashes, tenant identity, validation; no RBAC, rotation, rate limiting or comprehensive redaction |
-| 10 Frontend | Implemented but not fully verified | Next.js overview/playground/registry/budget/developer pages; dependency/build verification pending; other requested pages absent |
+| 10 Frontend | Implemented but not fully verified | Next.js overview/playground/registry/budget/developer pages; production build and HTTP integration verified; browser UI checks and other requested pages absent |
 | 11 Observability/load | Not implemented | No OTel/Prometheus/Grafana or 1000-client evidence |
 | 12 Infrastructure | Partially implemented | Docker/Compose/CI files unverified; public deployment blocked by hosting/account configuration |
 | 13 Targets | Partially implemented | Budget and tenant tests pass; coverage and live quality/cost targets not measured |
@@ -27,3 +27,8 @@ Frontend installation failed with registry DNS EAI_AGAIN. The escalated installa
 
 ## Continuation checkpoint
 Frontend initial installation succeeded after network approval; npm audit identified 2 high and 1 critical findings. Patched Next.js installation is in progress; do not serve the old version publicly. Added body-size enforcement before JSON parsing and integrated bounded retry/circuit protection for safe mock operations. Backend suite: 31 tests passing; evaluation suite: 6 passing. Reliability is process-local and not paid-provider fallback.
+
+## Verified frontend continuation
+Next.js upgraded to 15.5.29; PostCSS 8.5.23 and Sharp 0.35.5 overrides resolve npm audit findings (0 reported). Lockfile committed; use npm ci. Production build passed before transitive updates; repeat build recorded in LIVE_TEST_REPORT. Real HTTP smoke check passes frontend HTML, authenticated proxy, SSE arithmetic answer, actual ledger reconciliation, and invalid-key rejection. This is HTTP integration, not browser interaction or accessibility verification. Earlier dependency blockers above are historical.
+
+Adapter continuation: OpenAI-compatible, Anthropic and Gemini non-streaming HTTP adapters pass 10 mocked contract tests; not wired into paid dispatch. Backend total 41 passing, evaluation 6 passing; frontend typecheck and final patched production build pass. Live compatibility, streaming adapters, Ollama, provider-specific tariff reconciliation and DNS-rebinding egress controls remain unfinished.

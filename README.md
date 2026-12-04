@@ -13,7 +13,7 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 In another terminal:
 ```sh
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 Open http://localhost:3000. Offline development key: `demo-key`. API schema: http://127.0.0.1:8000/docs. Example prompt: `Calculate 12 + 7`.
