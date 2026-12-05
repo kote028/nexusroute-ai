@@ -1,0 +1,60 @@
+{
+  "profile": "ASGI/SQLite, injected mock outage and controlled breaker clock",
+  "stages": [
+    {
+      "stage": "healthy",
+      "http": {
+        "200": 10
+      },
+      "provider_calls": 10,
+      "breaker": "closed",
+      "commits": 10,
+      "spent": 60,
+      "pending": 0
+    },
+    {
+      "stage": "outage",
+      "http": {
+        "503": 100
+      },
+      "provider_calls": 3,
+      "breaker": "open",
+      "commits": 10,
+      "spent": 60,
+      "pending": 0
+    },
+    {
+      "stage": "still_open",
+      "http": {
+        "503": 10
+      },
+      "provider_calls": 0,
+      "breaker": "open",
+      "commits": 10,
+      "spent": 60,
+      "pending": 0
+    },
+    {
+      "stage": "recovery_probe",
+      "http": {
+        "200": 1
+      },
+      "provider_calls": 1,
+      "breaker": "closed",
+      "commits": 11,
+      "spent": 66,
+      "pending": 0
+    },
+    {
+      "stage": "recovered",
+      "http": {
+        "200": 100
+      },
+      "provider_calls": 100,
+      "breaker": "closed",
+      "commits": 111,
+      "spent": 666,
+      "pending": 0
+    }
+  ]
+}

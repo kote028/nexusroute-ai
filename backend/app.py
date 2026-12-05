@@ -12,7 +12,7 @@ from fastapi import FastAPI,Header,HTTPException,Depends
 from fastapi.responses import StreamingResponse, Response
 from pydantic import BaseModel,Field
 from .limits import BodyLimit
-from .reliability import Executor, Operation, CircuitBreaker
+from .reliability import Executor, Operation, CircuitBreaker, TransientError
 from .ledger import Ledger,BudgetError,Conflict
 from .providers import MODELS,MockProvider,route
 from .compute import Candidate,adaptive_sample
@@ -40,7 +40,7 @@ class Completion(BaseModel):
     response_format: dict | None = None
     cache: bool = False
 
-def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None):
+def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,mock_factory=MockProvider,breaker=None):
     registry=registry or ModelRegistry.load()
     app=FastAPI(title='NexusRoute AI',version='0.1.0')
     app.add_middleware(BodyLimit)
@@ -59,7 +59,7 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None):
     app.state.cache=ExactCache()
     cache_epochs={tenant:0 for tenant in hashes.values()}
     health_state=ProviderHealth()
-    breaker=CircuitBreaker()
+    breaker=breaker or CircuitBreaker()
     executor=Executor(max_calls=2,deadline_seconds=5)
     async def auth(authorization: str=Header(default='')):
         if not authorization.startswith('Bearer '): raise HTTPException(401,'Bearer authentication required')
@@ -97,6 +97,14 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None):
     async def models(tenant=Depends(auth)): return {'object':'list','data':[{**m.as_dict(),'dispatch_enabled':m.available and ((m.provider in ('mock','deterministic-mock') and m.id in MODELS) or (m.provider=='ollama' and m.input_price_microusd_per_million==0 and m.output_price_microusd_per_million==0)), 'completion_endpoint':'/v1/local/chat/completions' if m.provider=='ollama' else '/v1/chat/completions'} for m in registry.list()]}
     @app.get('/api/budget')
     async def budget(tenant=Depends(auth)): return {**ledger.summary(tenant),'quotas':ledger.quota_summary(tenant)}
+    @app.get('/api/benchmarks/http-load')
+    async def http_load_report(tenant=Depends(auth)):
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[1] / 'experiments/load/http/report.json'
+        try:
+            return json.loads(path.read_text())
+        except (OSError, ValueError):
+            raise HTTPException(503, 'Recorded load report unavailable') from None
     @app.get('/api/overview')
     async def overview(tenant=Depends(auth)):
         return {**ledger.summary(tenant),'providers':[{**health_state.snapshot('deterministic-mock'),'circuit_state':breaker.state}],'mode':'offline-mock'}
@@ -162,7 +170,7 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None):
                     async def sample_candidate():
                         nonlocal calls, aggregate_output
                         calls+=1
-                        text=await Executor(max_calls=1,deadline_seconds=5).run([Operation('deterministic-mock', lambda: MockProvider().complete(prompt,body.max_tokens), breaker, timeout=2, mock=True, retry_safe=True)])
+                        text=await Executor(max_calls=1,deadline_seconds=5).run([Operation('deterministic-mock', lambda: mock_factory().complete(prompt,body.max_tokens), breaker, timeout=2, mock=True, retry_safe=True)])
                         aggregate_output+=len(text.split())
                         price=model.price_per_token
                         return Candidate(text, specification.cost(input_tokens,len(text.split())))
@@ -178,7 +186,7 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None):
                     answer=result_compute.answer
                     metadata.update(compute_mode='adaptive',candidate_count=result_compute.candidates,candidate_spend_microusd=result_compute.spent_microusd,verification=result_compute.verifier,early_stop=result_compute.stopped_early)
                 else:
-                    answer=await executor.run([Operation('deterministic-mock', lambda: MockProvider().complete(prompt,body.max_tokens), breaker, timeout=2, mock=True, retry_safe=True)])
+                    answer=await executor.run([Operation('deterministic-mock', lambda: mock_factory().complete(prompt,body.max_tokens), breaker, timeout=2, mock=True, retry_safe=True)])
                 if body.response_format is not None:
                     # Explicit mock JSON envelope, not provider-native schema generation.
                     answer=json.dumps({'answer': answer},separators=(',', ':'))
@@ -196,9 +204,11 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None):
                 if cache_key is not None and cache_epochs[tenant]==cache_epoch:
                     app.state.cache.put(cache_key,{'answer':answer,'finish_reason':'stop'})
                 health_state.record('deterministic-mock',success=True,latency_ms=(time.monotonic()-started)*1000)
-            except BaseException:
+            except BaseException as failure:
                 health_state.record('deterministic-mock',success=False,latency_ms=(time.monotonic()-started)*1000)
                 ledger.finish(rid,0)
+                if isinstance(failure,(TransientError, TimeoutError)):
+                    raise HTTPException(503,"Provider temporarily unavailable") from None
                 raise
         if not body.stream: return result
         async def events():

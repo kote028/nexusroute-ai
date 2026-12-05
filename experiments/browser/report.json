@@ -1,0 +1,24 @@
+{
+  "browser": "158.0.8127.88",
+  "checks": [
+    "authenticated overview",
+    "theme toggle",
+    "streamed mock arithmetic",
+    "settlement metadata",
+    "request budget refusal",
+    "single spend after refusal",
+    "model registry",
+    "developer portal",
+    "measured HTTP load report",
+    "provider observations"
+  ],
+  "answer": "42",
+  "ledger": {
+    "requests": 1,
+    "reserved_microusd": 0,
+    "spent_microusd": 18
+  },
+  "limitations": [
+    "Single desktop Chromium session and deterministic mock inference; mobile, keyboard accessibility, cancellation and local-provider UI remain untested."
+  ]
+}

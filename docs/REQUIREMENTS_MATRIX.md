@@ -4,7 +4,7 @@ Audit baseline: b41d464, independently reviewed 2026-12-04. Root-reviewed cache/
 
 Status: V = implemented and verified in the stated scope; P = partial; U = implemented but not fully verified; N = not implemented; B = external verification/resource blocker. Adapter contract tests do not qualify as integrated real-provider support. Original synthetic arithmetic does not satisfy diverse or real-model evaluation requirements.
 
-**Verified requirement completion: 76/269 = 28.3%.** Counts: V=76, P=88, U=8, N=91, B=6. Rows have unequal effort.
+**Verified requirement completion: 82/269 = 30.5%.** Counts: V=82, P=92, U=8, N=81, B=6. Rows have unequal effort.
 
 ## Phase 1 — Architecture/setup
 
@@ -63,7 +63,7 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | 3.09 | Cost/latency multi-objective routing | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
 | 3.10 | Seven-category trained complexity classifier | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
 | 3.11 | Logistic Regression training/evaluation | V | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
-| 3.12 | XGBoost training/evaluation | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
+| 3.12 | XGBoost training/evaluation | V | experiments/training/xgb-pilot/README.md | See linked artifact for scope and reproduction. |
 | 3.13 | Neural network training/evaluation | V | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
 | 3.14 | Semantic/input/structure/history features | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
 | 3.15 | Preference prediction trained on model outcomes | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
@@ -241,15 +241,15 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | 10.10 | No unlabeled fabricated analytics | P | frontend/app/page.tsx; style.css; api/gateway/ | Finish requirement end-to-end and add acceptance evidence. |
 | 10.11 | Tailwind CSS integration | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
 | 10.12 | shadcn/ui components | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
-| 10.13 | Accessible browser interaction verification | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
+| 10.13 | Accessible browser interaction verification | P | experiments/browser/report.json | See linked artifact for scope and reproduction. |
 | 10.14 | Model comparison lab | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
 | 10.15 | Paid experiment approval UI | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
 | 10.16 | Routing intelligence visualizations | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
 | 10.17 | Compute optimization studio page | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
-| 10.18 | Benchmark analytics page | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
-| 10.19 | Observability traces/percentile dashboard | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
+| 10.18 | Benchmark analytics page | P | frontend/app/page.tsx, scripts/browser_smoke.py | See linked artifact for scope and reproduction. |
+| 10.19 | Observability traces/percentile dashboard | P | frontend/app/page.tsx, scripts/browser_smoke.py | See linked artifact for scope and reproduction. |
 | 10.20 | API key management portal | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
-| 10.21 | Frontend component and end-to-end tests | N | frontend/app/page.tsx; style.css; api/gateway/ | Implement and verify original requirement. |
+| 10.21 | Frontend component and end-to-end tests | P | scripts/browser_smoke.py | See linked artifact for scope and reproduction. |
 
 ## Phase 11 — Observability/load
 
@@ -267,7 +267,7 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | 11.10 | Load resource/saturation/error/percentile report | P | evaluation/load.py; experiments/load/asgi.json | ASGI pending tasks only; network Locust and sustained-load tests pending. |
 | 11.11 | Soak tests | N | backend/provider_health.py only | Implement and verify original requirement. |
 | 11.12 | Burst tests | V | evaluation/http_load/, experiments/load/http/report.json | Verified for synchronized loopback HTTP bursts with SQLite and deterministic mock inference. |
-| 11.13 | Load failure-recovery tests | N | backend/provider_health.py only | Implement and verify original requirement. |
+| 11.13 | Load failure-recovery tests | V | experiments/reliability/gateway-recovery.json | See linked artifact for scope and reproduction. |
 | 11.14 | Concurrent accounting tests | V | backend/postgres_ledger.py, tests/test_postgres_gateway.py, tests/test_quotas.py | Verified for local PostgreSQL or SQLite accounting. |
 | 11.15 | Hardware attribution and upstream distinction | P | backend/provider_health.py only | Finish requirement end-to-end and add acceptance evidence. |
 
@@ -313,7 +313,7 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | 13.09 | 1000 concurrent simulated clients verified | N | tests/; experiments/offline/summary.json | Implement and verify original requirement. |
 | 13.10 | Three real adapters plus mock end-to-end | N | tests/; experiments/offline/summary.json | Implement and verify original requirement. |
 | 13.11 | 5000 diverse offline examples evaluated | N | tests/; experiments/offline/summary.json | Implement and verify original requirement. |
-| 13.12 | 85 percent core coverage measured | N | tests/; experiments/offline/summary.json | Implement and verify original requirement. |
+| 13.12 | 85 percent core coverage measured | V | experiments/coverage/README.md | See linked artifact for scope and reproduction. |
 | 13.13 | Held-out optimization exclusion verified | N | tests/; experiments/offline/summary.json | Implement and verify original requirement. |
 
 ## Phase 14 — Documentation/portfolio
@@ -329,9 +329,9 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | 14.07 | Installation/API documentation | P | README.md and root documentation | Finish requirement end-to-end and add acceptance evidence. |
 | 14.08 | Benchmark/research reports | P | README.md and root documentation | Finish requirement end-to-end and add acceptance evidence. |
 | 14.09 | Security/threat/deployment/live-test/status reports | P | README.md and root documentation | Finish requirement end-to-end and add acceptance evidence. |
-| 14.10 | Implemented interface screenshots | N | README.md and root documentation | Implement and verify original requirement. |
-| 14.11 | Four verified ATS resume bullets | N | README.md and root documentation | Implement and verify original requirement. |
-| 14.12 | Thirty implementation-based interview Q&A | N | README.md and root documentation | Implement and verify original requirement. |
+| 14.10 | Implemented interface screenshots | V | experiments/browser/playground.png | See linked artifact for scope and reproduction. |
+| 14.11 | Four verified ATS resume bullets | V | docs/RESUME_BULLETS.md | See linked artifact for scope and reproduction. |
+| 14.12 | Thirty implementation-based interview Q&A | V | docs/INTERVIEW_GUIDE.md | See linked artifact for scope and reproduction. |
 | 14.13 | Final research ablations and statistical analysis | N | README.md and root documentation | Implement and verify original requirement. |
 | 14.14 | Verified live demo link | B | README.md and root documentation | Obtain needed external resource; complete offline work meanwhile. |
 
