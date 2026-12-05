@@ -4,7 +4,7 @@ Audit baseline: b41d464, independently reviewed 2026-12-04. Root-reviewed cache/
 
 Status: V = implemented and verified in the stated scope; P = partial; U = implemented but not fully verified; N = not implemented; B = external verification/resource blocker. Adapter contract tests do not qualify as integrated real-provider support. Original synthetic arithmetic does not satisfy diverse or real-model evaluation requirements.
 
-**Verified requirement completion: 82/269 = 30.5%.** Counts: V=82, P=92, U=8, N=81, B=6. Rows have unequal effort.
+**Verified requirement completion: 85/269 = 31.6%.** Counts: V=85, P=92, U=8, N=78, B=6. Rows have unequal effort.
 
 ## Phase 1 — Architecture/setup
 
@@ -148,18 +148,18 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 
 | ID | Requirement | Status | Evidence inspected | Remaining acceptance work |
 |---|---|---|---|---|
-| 7.01 | Exact response cache | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
-| 7.02 | Embedding semantic cache | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
-| 7.03 | Configurable cache TTL | P | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
-| 7.04 | Request deduplication beyond idempotency | P | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
-| 7.05 | Cache invalidation | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
-| 7.06 | Model/prompt/permission/settings cache keys | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
-| 7.07 | Tenant-isolated response cache tests | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
-| 7.08 | Opt-in semantic task allowlist | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
-| 7.09 | False semantic hit measurement | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
+| 7.01 | Exact response cache | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; embedding-based caching, distributed caching and gateway singleflight pending. |
+| 7.02 | Embedding semantic cache | P | backend/semantic.py and tests/test_semantic_gateway.py | Symbolic equivalence for deterministic arithmetic only. Embedding retrieval remains open. |
+| 7.03 | Configurable cache TTL | V | NEXUS_CACHE_TTL_SECONDS and tests/test_cache_metrics.py | Verified expiry at a configured fractional TTL through the gateway. |
+| 7.04 | Request deduplication beyond idempotency | P | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; embedding-based caching, distributed caching and gateway singleflight pending. |
+| 7.05 | Cache invalidation | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; embedding-based caching, distributed caching and gateway singleflight pending. |
+| 7.06 | Model/prompt/permission/settings cache keys | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; embedding-based caching, distributed caching and gateway singleflight pending. |
+| 7.07 | Tenant-isolated response cache tests | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; embedding-based caching, distributed caching and gateway singleflight pending. |
+| 7.08 | Opt-in semantic task allowlist | V | semantic_cache opt-in and tests/test_semantic_gateway.py | Verified allowlist for single-message deterministic mock arithmetic. |
+| 7.09 | False semantic hit measurement | V | experiments/semantic-cache/arithmetic-pairs-v1.json | 0/124 inequivalent pairs reused. Scope is the labeled arithmetic regression suite. |
 | 7.10 | Provider-native prompt caching | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
-| 7.11 | Cache hit/memory/throughput/savings metrics | P | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
-| 7.12 | Bounded concurrent background execution | P | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
+| 7.11 | Cache hit/memory/throughput/savings metrics | P | backend/cache.py and tests/test_cache_metrics.py | Administrator metrics expose hit/miss lookups, entry count and serialized payload bytes. Cache-specific throughput and cost savings measurement remain open. |
+| 7.12 | Bounded concurrent background execution | P | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; embedding-based caching, distributed caching and gateway singleflight pending. |
 | 7.13 | Async processing and HTTP connection pooling | P | No response-cache implementation at audit baseline | Finish requirement end-to-end and add acceptance evidence. |
 | 7.14 | Database query optimization | P | No response-cache implementation at audit baseline | Finish requirement end-to-end and add acceptance evidence. |
 

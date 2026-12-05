@@ -69,6 +69,8 @@ A miss is None. Oversize entries are returned to callers but not retained.
         self._inflight = {}
         self._running = set()
         self._generation = 0
+        self._hits = 0
+        self._misses = 0
 
     def _remove(self, key):
         entry = self._entries.pop(key, None)
@@ -85,7 +87,9 @@ A miss is None. Oversize entries are returned to callers but not retained.
         self._expire()
         entry = self._entries.get(key)
         if entry is None:
+            self._misses += 1
             return None
+        self._hits += 1
         self._entries.move_to_end(key)
         return json.loads(entry[1])
 
@@ -119,7 +123,19 @@ A miss is None. Oversize entries are returned to callers but not retained.
     def stats(self):
         self._expire()
         return {'entries': len(self._entries), 'stored_bytes': self._bytes,
-                'inflight': len(self._running)}
+                'inflight': len(self._running), 'hits': self._hits, 'misses': self._misses}
+
+    def prometheus(self):
+        stats = self.stats()
+        return (
+            '# TYPE nexus_cache_lookups_total counter\n'
+            f'nexus_cache_lookups_total{{result="hit"}} {stats["hits"]}\n'
+            f'nexus_cache_lookups_total{{result="miss"}} {stats["misses"]}\n'
+            '# TYPE nexus_cache_entries gauge\n'
+            f'nexus_cache_entries {stats["entries"]}\n'
+            '# TYPE nexus_cache_payload_bytes gauge\n'
+            f'nexus_cache_payload_bytes {stats["stored_bytes"]}\n'
+        )
 
     async def get_or_compute(self, key, factory):
         if not isinstance(key, CacheKey):

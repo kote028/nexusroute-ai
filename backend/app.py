@@ -21,6 +21,7 @@ from .registry import ModelRegistry
 from .local_gateway import create_local_router
 from .optimization_api import create_optimization_router
 from .cache import ExactCache, response_key
+from .semantic import semantic_prompt
 from .telemetry import MetricsRegistry, MetricsMiddleware, CONTENT_TYPE
 from .rate_limit import RateLimitUnavailable
 
@@ -39,6 +40,7 @@ class Completion(BaseModel):
     max_candidates: int=Field(default=3,ge=1,le=8)
     response_format: dict | None = None
     cache: bool = False
+    semantic_cache: bool = False
 
 def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,mock_factory=MockProvider,breaker=None):
     registry=registry or ModelRegistry.load()
@@ -56,7 +58,7 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,m
     hashes={hashlib.sha256(k.encode()).hexdigest():v for k,v in keys.items()}
     for tenant in hashes.values(): ledger.provision(tenant)
     app.state.ledger=ledger
-    app.state.cache=ExactCache()
+    app.state.cache=ExactCache(ttl_seconds=float(os.getenv('NEXUS_CACHE_TTL_SECONDS', '60')))
     cache_epochs={tenant:0 for tenant in hashes.values()}
     health_state=ProviderHealth()
     breaker=breaker or CircuitBreaker()
@@ -84,7 +86,7 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,m
         token=os.getenv('NEXUS_METRICS_TOKEN','')
         if not token or not hmac.compare_digest(authorization, 'Bearer '+token):
             raise HTTPException(403,'Metrics administrator credential required')
-        return Response(metrics.render(),media_type=CONTENT_TYPE)
+        return Response(metrics.render()+app.state.cache.prometheus(),media_type=CONTENT_TYPE)
     @app.get('/health')
     async def health(): return {'status':'ok','mode':'offline-mock'}
     @app.get('/ready')
@@ -112,8 +114,8 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,m
     async def chat(body:Completion,tenant=Depends(auth),idempotency_key:str=Header(default='')):
         if body.response_format is not None and body.response_format.get('type') != 'json_object':
             raise HTTPException(400, 'Only json_object response format is supported')
-        if body.cache and body.compute_mode != 'single':
-            raise HTTPException(400,'Exact caching supports single mock inference only')
+        if (body.cache or body.semantic_cache) and body.compute_mode != 'single':
+            raise HTTPException(400,'Caching supports single mock inference only')
         prompt='\n'.join(m.content for m in body.messages)
         input_tokens=len(prompt.encode()) # conservative mock accounting units, not tokenizer estimates
         model,metadata=route(prompt,body.model,body.routing_mode)
@@ -135,14 +137,27 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,m
             estimate=min(body.candidate_budget_microusd, per_candidate_max*body.max_candidates)
         cache_key=None; response_cached=None
         cache_epoch=cache_epochs[tenant]
-        if body.cache:
+        cache_kind = 'exact' if body.cache else None
+        messages = [m.model_dump() for m in body.messages]
+        prompt_version = 'mock-v1'
+        if body.semantic_cache:
+            if mock_factory is MockProvider and len(messages) == 1 and body.messages[0].role == 'user':
+                signature = semantic_prompt(prompt)
+                if signature is not None:
+                    cache_kind = 'semantic'
+                    prompt_version = 'mock-arithmetic-v1'
+                    messages = [{'role': 'user', 'content': signature}]
+            metadata['cache_kind'] = cache_kind or 'bypass'
+        if cache_kind is not None:
             cache_key=response_key(tenant=tenant,permission_scope='tenant-chat-v1',model=model.id,
                 response_settings={'model_configuration':specification.as_dict(),
-                    'request':body.model_dump(exclude={'messages','budget_microusd','stream','cache'})},
-                prompt_version='mock-v1',messages=[m.model_dump() for m in body.messages])
+                    'request':body.model_dump(exclude={'messages','budget_microusd','stream','cache','semantic_cache'})},
+                prompt_version=prompt_version,messages=messages)
             response_cached=app.state.cache.get(cache_key)
             if response_cached is not None: estimate=0
-        fingerprint=hashlib.sha256(body.model_dump_json().encode()).hexdigest()
+        # Keep pre-semantic-cache idempotency receipts replayable.
+        exclude = set() if body.semantic_cache else {'semantic_cache'}
+        fingerprint=hashlib.sha256(body.model_dump_json(exclude=exclude).encode()).hexdigest()
         # Committed idempotency replay remains valid after response-cache expiry.
         replay=False
         if idempotency_key:
@@ -198,7 +213,7 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,m
                     input_tokens *= calls
                     output_tokens = aggregate_output
                 metadata.update(estimated_cost_microusd=estimate,actual_cost_microusd=actual)
-                if body.cache: metadata['cache_hit']=False
+                if body.cache or body.semantic_cache: metadata['cache_hit']=False
                 result={'id':'chatcmpl-'+rid,'object':'chat.completion','created':int(time.time()),'model':model.id,'choices':[{'index':0,'message':{'role':'assistant','content':answer},'finish_reason':'stop'}],'usage':{'prompt_tokens':input_tokens,'completion_tokens':output_tokens,'total_tokens':input_tokens+output_tokens},'routing':metadata}
                 ledger.finish(rid,actual,json.dumps(result))
                 if cache_key is not None and cache_epochs[tenant]==cache_epoch:

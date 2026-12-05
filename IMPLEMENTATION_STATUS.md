@@ -70,3 +70,13 @@ The Locust harness in evaluation/http_load ran against a real loopback HTTP gate
 - Disposable PostgreSQL coverage run discovered 151 tests, with 150 passing and one optional skip. Six core modules measured 97.26% statement coverage and 69.16% branch coverage, or 88.97% combined. Scope and reproduction in experiments/coverage/README.md.
 - `python -m evaluation.recovery_load` verifies a 100-request injected ASGI outage, open-circuit rejection, half-open probe and 100 successful post-recovery completions. Every failed reservation rolled back. Raw observations in experiments/reliability/gateway-recovery.json.
 - Added four verified resume bullets and 30 implementation-specific interview answers. A public demo, broad real preference data, semantic cache, production cloud settlement, deployed OTel monitoring and the exhaustive independent audit remain unfinished.
+
+## Arithmetic response reuse and observability
+
+The gateway supports opt-in symbolic reuse for deterministic mock arithmetic. The allowlist, versioned keys and fallback behavior are implemented in backend/semantic.py and backend/app.py. The administrator metrics endpoint reports cache lookups, resident entries and serialized bytes. NEXUS_CACHE_TTL_SECONDS configures expiry. API_REFERENCE.md documents the settings.
+
+The 148-pair offline study observed 0 false hits among 124 inequivalent pairs and reused 21 of 24 equivalent pairs. A loopback HTTP check verified a free equivalent answer, tenant isolation, changed-instruction refusal at zero budget, and invalidation. See experiments/semantic-cache/ for the labeled decisions, commands and scope.
+
+Verification with temporary PostgreSQL discovered 160 tests, passed 159 and skipped the optional XGBoost environment. The skipped XGBoost test passed separately in its CPU environment. All six evaluation tests passed. Combined statement and branch coverage across the six tracked core modules measured 89.24%. Reproduce with python -m evaluation.core_coverage, python -m unittest tests.test_xgb_pilot -v in the CPU XGBoost environment, python -m unittest discover -s evaluation -v, and python -m evaluation.semantic_cache_http.
+
+The updated requirement matrix records 85/269 verified rows. Embedding-based reuse, gateway miss coalescing and provider-native caching remain open at this checkpoint. No paid providers or hosted deployment were used.

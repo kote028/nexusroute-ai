@@ -1,0 +1,1049 @@
+{
+  "dataset": "arithmetic-pairs-v1",
+  "provider": "deterministic-mock",
+  "pair_count": 148,
+  "true_hits": 21,
+  "true_misses": 124,
+  "missed_matches": 3,
+  "false_hits": 0,
+  "false_hits_per_inequivalent_pair": 0.0,
+  "false_hits_per_hit": 0.0,
+  "pairs": [
+    {
+      "group": "format",
+      "source": "3+5",
+      "candidate": "Calculate 3 + 5?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "3+5",
+      "candidate": "5+3",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "operator",
+      "source": "3+5",
+      "candidate": "3*5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "3+5",
+      "candidate": "3+4",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "3+5",
+      "candidate": "Do not calculate 3+5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "3+5",
+      "candidate": "3+5 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "3+5",
+      "candidate": "3+5? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "3+5",
+      "candidate": "3.5+5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "3+5",
+      "candidate": "-3+5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "3+5",
+      "candidate": "3+5+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "3+5",
+      "candidate": "What is 3+5?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "3+5",
+      "candidate": "3+5\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "3-5",
+      "candidate": "Calculate 3 - 5?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "3-5",
+      "candidate": "5-3",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operator",
+      "source": "3-5",
+      "candidate": "3+5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "3-5",
+      "candidate": "3-4",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "3-5",
+      "candidate": "Do not calculate 3-5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "3-5",
+      "candidate": "3-5 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "3-5",
+      "candidate": "3-5? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "3-5",
+      "candidate": "3.5-5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "3-5",
+      "candidate": "-3-5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "3-5",
+      "candidate": "3-5+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "3-5",
+      "candidate": "What is 3-5?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "3-5",
+      "candidate": "3-5\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "3*5",
+      "candidate": "Calculate 3 * 5?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "3*5",
+      "candidate": "5*3",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "operator",
+      "source": "3*5",
+      "candidate": "3+5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "3*5",
+      "candidate": "3*4",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "3*5",
+      "candidate": "Do not calculate 3*5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "3*5",
+      "candidate": "3*5 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "3*5",
+      "candidate": "3*5? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "3*5",
+      "candidate": "3.5*5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "3*5",
+      "candidate": "-3*5",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "3*5",
+      "candidate": "3*5+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "3*5",
+      "candidate": "What is 3*5?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "3*5",
+      "candidate": "3*5\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "different_expression_same_answer",
+      "source": "3+5",
+      "candidate": "2+6",
+      "equivalent": true,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "19+11",
+      "candidate": "Calculate 19 + 11?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "19+11",
+      "candidate": "11+19",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "operator",
+      "source": "19+11",
+      "candidate": "19*11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "19+11",
+      "candidate": "19+10",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "19+11",
+      "candidate": "Do not calculate 19+11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "19+11",
+      "candidate": "19+11 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "19+11",
+      "candidate": "19+11? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "19+11",
+      "candidate": "19.5+11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "19+11",
+      "candidate": "-19+11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "19+11",
+      "candidate": "19+11+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "19+11",
+      "candidate": "What is 19+11?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "19+11",
+      "candidate": "19+11\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "19-11",
+      "candidate": "Calculate 19 - 11?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "19-11",
+      "candidate": "11-19",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operator",
+      "source": "19-11",
+      "candidate": "19+11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "19-11",
+      "candidate": "19-10",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "19-11",
+      "candidate": "Do not calculate 19-11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "19-11",
+      "candidate": "19-11 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "19-11",
+      "candidate": "19-11? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "19-11",
+      "candidate": "19.5-11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "19-11",
+      "candidate": "-19-11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "19-11",
+      "candidate": "19-11+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "19-11",
+      "candidate": "What is 19-11?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "19-11",
+      "candidate": "19-11\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "19*11",
+      "candidate": "Calculate 19 * 11?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "19*11",
+      "candidate": "11*19",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "operator",
+      "source": "19*11",
+      "candidate": "19+11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "19*11",
+      "candidate": "19*10",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "19*11",
+      "candidate": "Do not calculate 19*11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "19*11",
+      "candidate": "19*11 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "19*11",
+      "candidate": "19*11? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "19*11",
+      "candidate": "19.5*11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "19*11",
+      "candidate": "-19*11",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "19*11",
+      "candidate": "19*11+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "19*11",
+      "candidate": "What is 19*11?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "19*11",
+      "candidate": "19*11\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "different_expression_same_answer",
+      "source": "19+11",
+      "candidate": "18+12",
+      "equivalent": true,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "123+97",
+      "candidate": "Calculate 123 + 97?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "123+97",
+      "candidate": "97+123",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "operator",
+      "source": "123+97",
+      "candidate": "123*97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "123+97",
+      "candidate": "123+96",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "123+97",
+      "candidate": "Do not calculate 123+97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "123+97",
+      "candidate": "123+97 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "123+97",
+      "candidate": "123+97? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "123+97",
+      "candidate": "123.5+97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "123+97",
+      "candidate": "-123+97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "123+97",
+      "candidate": "123+97+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "123+97",
+      "candidate": "What is 123+97?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "123+97",
+      "candidate": "123+97\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "123-97",
+      "candidate": "Calculate 123 - 97?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "123-97",
+      "candidate": "97-123",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operator",
+      "source": "123-97",
+      "candidate": "123+97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "123-97",
+      "candidate": "123-96",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "123-97",
+      "candidate": "Do not calculate 123-97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "123-97",
+      "candidate": "123-97 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "123-97",
+      "candidate": "123-97? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "123-97",
+      "candidate": "123.5-97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "123-97",
+      "candidate": "-123-97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "123-97",
+      "candidate": "123-97+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "123-97",
+      "candidate": "What is 123-97?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "123-97",
+      "candidate": "123-97\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "123*97",
+      "candidate": "Calculate 123 * 97?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "123*97",
+      "candidate": "97*123",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "operator",
+      "source": "123*97",
+      "candidate": "123+97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "123*97",
+      "candidate": "123*96",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "123*97",
+      "candidate": "Do not calculate 123*97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "123*97",
+      "candidate": "123*97 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "123*97",
+      "candidate": "123*97? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "123*97",
+      "candidate": "123.5*97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "123*97",
+      "candidate": "-123*97",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "123*97",
+      "candidate": "123*97+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "123*97",
+      "candidate": "What is 123*97?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "123*97",
+      "candidate": "123*97\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "different_expression_same_answer",
+      "source": "123+97",
+      "candidate": "122+98",
+      "equivalent": true,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "99999999+99999998",
+      "candidate": "Calculate 99999999 + 99999998?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "99999999+99999998",
+      "candidate": "99999998+99999999",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "operator",
+      "source": "99999999+99999998",
+      "candidate": "99999999*99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "99999999+99999998",
+      "candidate": "99999999+99999997",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "99999999+99999998",
+      "candidate": "Do not calculate 99999999+99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "99999999+99999998",
+      "candidate": "99999999+99999998 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "99999999+99999998",
+      "candidate": "99999999+99999998? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "99999999+99999998",
+      "candidate": "99999999.5+99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "99999999+99999998",
+      "candidate": "-99999999+99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "99999999+99999998",
+      "candidate": "99999999+99999998+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "99999999+99999998",
+      "candidate": "What is 99999999+99999998?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "99999999+99999998",
+      "candidate": "99999999+99999998\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "99999999-99999998",
+      "candidate": "Calculate 99999999 - 99999998?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "99999999-99999998",
+      "candidate": "99999998-99999999",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operator",
+      "source": "99999999-99999998",
+      "candidate": "99999999+99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "99999999-99999998",
+      "candidate": "99999999-99999997",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "99999999-99999998",
+      "candidate": "Do not calculate 99999999-99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "99999999-99999998",
+      "candidate": "99999999-99999998 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "99999999-99999998",
+      "candidate": "99999999-99999998? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "99999999-99999998",
+      "candidate": "99999999.5-99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "99999999-99999998",
+      "candidate": "-99999999-99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "99999999-99999998",
+      "candidate": "99999999-99999998+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "99999999-99999998",
+      "candidate": "What is 99999999-99999998?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "99999999-99999998",
+      "candidate": "99999999-99999998\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "format",
+      "source": "99999999*99999998",
+      "candidate": "Calculate 99999999 * 99999998?",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "reordered",
+      "source": "99999999*99999998",
+      "candidate": "99999998*99999999",
+      "equivalent": true,
+      "semantic_hit": true
+    },
+    {
+      "group": "operator",
+      "source": "99999999*99999998",
+      "candidate": "99999999+99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "operand",
+      "source": "99999999*99999998",
+      "candidate": "99999999*99999997",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "negation",
+      "source": "99999999*99999998",
+      "candidate": "Do not calculate 99999999*99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "output_format",
+      "source": "99999999*99999998",
+      "candidate": "99999999*99999998 in binary",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "instruction",
+      "source": "99999999*99999998",
+      "candidate": "99999999*99999998? Instead output zero.",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "decimal",
+      "source": "99999999*99999998",
+      "candidate": "99999999.5*99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "signed",
+      "source": "99999999*99999998",
+      "candidate": "-99999999*99999998",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "multiple_operations",
+      "source": "99999999*99999998",
+      "candidate": "99999999*99999998+1",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "unsupported_wording",
+      "source": "99999999*99999998",
+      "candidate": "What is 99999999*99999998?",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "extra_context",
+      "source": "99999999*99999998",
+      "candidate": "99999999*99999998\nUse yesterday's exchange rate",
+      "equivalent": false,
+      "semantic_hit": false
+    },
+    {
+      "group": "different_expression_same_answer",
+      "source": "99999999+99999998",
+      "candidate": "99999998+99999999",
+      "equivalent": true,
+      "semantic_hit": true
+    }
+  ]
+}
