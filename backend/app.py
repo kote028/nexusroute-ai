@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import AsyncExitStack
 import hashlib
 import hmac
 import json
@@ -20,7 +21,8 @@ from .provider_health import ProviderHealth
 from .registry import ModelRegistry
 from .local_gateway import create_local_router
 from .optimization_api import create_optimization_router
-from .cache import ExactCache, response_key
+from .cache import CacheBusy, ExactCache, response_key
+from .cache_flight import CacheFlights
 from .semantic import semantic_prompt
 from .telemetry import MetricsRegistry, MetricsMiddleware, CONTENT_TYPE
 from .rate_limit import RateLimitUnavailable
@@ -59,6 +61,7 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,m
     for tenant in hashes.values(): ledger.provision(tenant)
     app.state.ledger=ledger
     app.state.cache=ExactCache(ttl_seconds=float(os.getenv('NEXUS_CACHE_TTL_SECONDS', '60')))
+    app.state.cache_flights=CacheFlights()
     cache_epochs={tenant:0 for tenant in hashes.values()}
     health_state=ProviderHealth()
     breaker=breaker or CircuitBreaker()
@@ -110,8 +113,13 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,m
     @app.get('/api/overview')
     async def overview(tenant=Depends(auth)):
         return {**ledger.summary(tenant),'providers':[{**health_state.snapshot('deterministic-mock'),'circuit_state':breaker.state}],'mode':'offline-mock'}
+    async def request_claims():
+        async with AsyncExitStack() as claims:
+            yield claims
+
     @app.post('/v1/chat/completions')
-    async def chat(body:Completion,tenant=Depends(auth),idempotency_key:str=Header(default='')):
+    async def chat(body:Completion,tenant=Depends(auth),idempotency_key:str=Header(default=''),
+                   claims=Depends(request_claims,scope='function')):
         if body.response_format is not None and body.response_format.get('type') != 'json_object':
             raise HTTPException(400, 'Only json_object response format is supported')
         if (body.cache or body.semantic_cache) and body.compute_mode != 'single':
@@ -135,6 +143,22 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,m
             if body.candidate_budget_microusd < per_candidate_max:
                 raise HTTPException(402, 'Candidate budget cannot reserve one maximum-cost call')
             estimate=min(body.candidate_budget_microusd, per_candidate_max*body.max_candidates)
+        # Keep pre-semantic-cache idempotency receipts replayable.
+        exclude = set() if body.semantic_cache else {'semantic_cache'}
+        fingerprint=hashlib.sha256(body.model_dump_json(exclude=exclude).encode()).hexdigest()
+        # Committed idempotency replay remains valid after response-cache expiry.
+        replay=False
+        if idempotency_key:
+            previous=ledger.get_idempotency(tenant,idempotency_key)
+            if previous:
+                if previous['fingerprint'] != fingerprint and not (body.cache or body.semantic_cache):
+                    legacy_payload = body.model_dump_json(exclude={'cache', 'semantic_cache'})
+                    legacy_hash = hashlib.sha256(legacy_payload.encode()).hexdigest()
+                    if previous['fingerprint'] == legacy_hash:
+                        fingerprint = legacy_hash
+                if previous['fingerprint'] != fingerprint:
+                    raise HTTPException(409, 'idempotency key payload mismatch')
+                replay=previous['state']=='committed'
         cache_key=None; response_cached=None
         cache_epoch=cache_epochs[tenant]
         cache_kind = 'exact' if body.cache else None
@@ -148,23 +172,17 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None,*,m
                     prompt_version = 'mock-arithmetic-v1'
                     messages = [{'role': 'user', 'content': signature}]
             metadata['cache_kind'] = cache_kind or 'bypass'
-        if cache_kind is not None:
+        if cache_kind is not None and not replay:
             cache_key=response_key(tenant=tenant,permission_scope='tenant-chat-v1',model=model.id,
                 response_settings={'model_configuration':specification.as_dict(),
                     'request':body.model_dump(exclude={'messages','budget_microusd','stream','cache','semantic_cache'})},
                 prompt_version=prompt_version,messages=messages)
-            response_cached=app.state.cache.get(cache_key)
+            try:
+                response_cached = await app.state.cache_flights.lookup(
+                    app.state.cache, cache_key, cache_epoch, claims)
+            except CacheBusy as error:
+                raise HTTPException(429, str(error)) from None
             if response_cached is not None: estimate=0
-        # Keep pre-semantic-cache idempotency receipts replayable.
-        exclude = set() if body.semantic_cache else {'semantic_cache'}
-        fingerprint=hashlib.sha256(body.model_dump_json(exclude=exclude).encode()).hexdigest()
-        # Committed idempotency replay remains valid after response-cache expiry.
-        replay=False
-        if idempotency_key:
-            previous=ledger.get_idempotency(tenant,idempotency_key)
-            if previous:
-                if previous['fingerprint']!=fingerprint: raise HTTPException(409,'idempotency key payload mismatch')
-                replay=previous['state']=='committed'
         if estimate>body.budget_microusd and not replay: raise HTTPException(402,'Request budget exceeded')
         try: rid,cached=ledger.reserve(tenant,idempotency_key or str(uuid.uuid4()),fingerprint,estimate)
         except BudgetError as e: raise HTTPException(402,str(e))

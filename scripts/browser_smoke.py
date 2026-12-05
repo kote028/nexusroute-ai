@@ -65,15 +65,25 @@ def main():
             request(session+'/url','POST',{'url':f'http://127.0.0.1:{web}'})
             wait_for(lambda:'connected' in text('summary'), 'authenticated overview')
             click('Light theme');wait_for(lambda:execute('return !!document.querySelector(".theme-light")'),'light theme');click('Dark theme')
-            click('Playground');click('Run inference');wait_for(lambda:text('.response').strip()=='42','SSE answer');wait_for(lambda:'actual_cost_microusd' in text('.trace'),'settled metadata')
+            click('Playground')
+            execute("const e=document.querySelector('#response-cache');e.value='arithmetic';e.dispatchEvent(new Event('change',{bubbles:true}));")
+            click('Run inference');wait_for(lambda:text('.response').strip()=='42','SSE answer');wait_for(lambda:'actual_cost_microusd' in text('.trace'),'settled metadata')
             (OUT/'playground.png').write_bytes(base64.b64decode(request(session+'/screenshot')['value']))
             execute("const e=document.querySelector('#budget');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'1');e.dispatchEvent(new Event('input',{bubbles:true}));")
+            def set_prompt(value):
+                execute("const e=document.querySelector('#prompt');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,arguments[0]);e.dispatchEvent(new Event('input',{bubbles:true}));",value)
+            set_prompt('25+17')
+            click('Run inference')
+            wait_for(lambda:json.loads(text('.trace')).get('routing',{}).get('cache_hit') is True,'equivalent cache hit')
+            assert json.loads(text('.trace'))['usage']['total_tokens']==0
+            wait_for(lambda:execute("return [...document.querySelectorAll('button')].some(b=>b.textContent==='Run inference'&&!b.disabled)"),'completed cached request')
+            set_prompt('25-17')
             click('Run inference');wait_for(lambda:'budget exceeded' in text('[role=alert]').lower(),'budget refusal')
-            click('Budgets');ledger=json.loads(text('.trace'));assert ledger['requests']==1 and ledger['reserved_microusd']==0 and ledger['spent_microusd']>0,ledger
+            click('Budgets');ledger=json.loads(text('.trace'));assert ledger['requests']==2 and ledger['reserved_microusd']==0 and ledger['spent_microusd']>0,ledger
             click('Model registry');wait_for(lambda:'mock-small' in text('table'),'registry');click('Developer portal');wait_for(lambda:'curl' in text('.trace'),'portal example')
             click('Benchmark analytics');wait_for(lambda:'2300' in text('table'),'measured p95 latency')
             click('Observability');wait_for(lambda:'healthy' in text('main'),'observed provider health')
-            (OUT/'report.json').write_text(json.dumps({'browser':result['capabilities']['browserVersion'],'checks':['authenticated overview','theme toggle','streamed mock arithmetic','settlement metadata','request budget refusal','single spend after refusal','model registry','developer portal','measured HTTP load report','provider observations'],'answer':'42','ledger':{k:ledger[k] for k in ['requests','reserved_microusd','spent_microusd']},'limitations':['Single desktop Chromium session and deterministic mock inference; mobile, keyboard accessibility, cancellation and local-provider UI remain untested.']},indent=2)+'\n')
+            (OUT/'report.json').write_text(json.dumps({'browser':result['capabilities']['browserVersion'],'checks':['authenticated overview','theme toggle','streamed mock arithmetic','settlement metadata','request budget refusal','equivalent arithmetic cache hit with zero usage','charged completion and free receipt after refusal','model registry','developer portal','measured HTTP load report','provider observations'],'answer':'42','ledger':{k:ledger[k] for k in ['requests','reserved_microusd','spent_microusd']},'limitations':['Single desktop Chromium session and deterministic mock inference; mobile, keyboard accessibility, cancellation and local-provider UI remain untested.']},indent=2)+'\n')
             print('Browser smoke passed')
         finally:
             if session:

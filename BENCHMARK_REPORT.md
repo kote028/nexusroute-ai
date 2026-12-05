@@ -42,3 +42,7 @@ python3.13 -m venv /tmp/nexus-loadenv
 /tmp/nexus-loadenv/bin/pip install -r evaluation/http_load/requirements.txt
 LOCUST_BIN=/tmp/nexus-loadenv/bin/locust python evaluation/http_load/run.py
 ```
+
+## Response reuse on repeated arithmetic requests
+
+Eight paired trials compared the same 64-request workload on mock-small with arithmetic caching enabled and disabled. All 1,024 gateway answers matched their targets. Each enabled sequence used 189 simulated microdollars versus 752 with caching disabled. The paired 95% bootstrap interval for the throughput difference included zero. This comparison measures cache reuse on a workload with 75% intentional repetition. The strongest-model routing cost and quality targets require a separate real-model experiment. See [trial results, hardware and reproduction commands](experiments/cache-performance/README.md).

@@ -6,7 +6,8 @@
     "streamed mock arithmetic",
     "settlement metadata",
     "request budget refusal",
-    "single spend after refusal",
+    "equivalent arithmetic cache hit with zero usage",
+    "charged completion and free receipt after refusal",
     "model registry",
     "developer portal",
     "measured HTTP load report",
@@ -14,7 +15,7 @@
   ],
   "answer": "42",
   "ledger": {
-    "requests": 1,
+    "requests": 2,
     "reserved_microusd": 0,
     "spent_microusd": 18
   },

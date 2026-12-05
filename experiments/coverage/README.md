@@ -1,6 +1,6 @@
 # Core coverage measurement
 
-Measured with CPython 3.14.10, coverage.py 7.10.7, a disposable UTF-8 PostgreSQL cluster and SQLite. The test runner discovered 160 tests and skipped one optional test. All executed tests passed.
+Measured with CPython 3.14.10, coverage.py 7.10.7, a disposable UTF-8 PostgreSQL cluster and SQLite. The test runner discovered 166 tests and skipped one optional test. All executed tests passed.
 
 | Module | Statements covered | Branches covered | Combined |
 |---|---:|---:|---:|
