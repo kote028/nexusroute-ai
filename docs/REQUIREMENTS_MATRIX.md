@@ -4,7 +4,7 @@ Audit baseline: b41d464, independently reviewed 2026-12-04. Root-reviewed cache/
 
 Status: V = implemented and verified in the stated scope; P = partial; U = implemented but not fully verified; N = not implemented; B = external verification/resource blocker. Adapter contract tests do not qualify as integrated real-provider support. Original synthetic arithmetic does not satisfy diverse or real-model evaluation requirements.
 
-**Verified requirement completion: 63/269 = 23.4%.** Counts: V=63, P=88, U=7, N=105, B=6. Rows have unequal effort; this is not an engineering-effort percentage.
+**Verified requirement completion: 71/269 = 26.4%.** Counts: V=71, P=89, U=8, N=95, B=6. Rows have unequal effort.
 
 ## Phase 1 — Architecture/setup
 
@@ -129,20 +129,20 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | 6.07 | Concurrent local reservations | V | backend/ledger.py; tests/test_backend.py | Maintain regression coverage; scope is exactly this row. |
 | 6.08 | Double-charge prevention tests | V | backend/ledger.py; tests/test_backend.py | Maintain regression coverage; scope is exactly this row. |
 | 6.09 | Injectable ledger clock | V | backend/ledger.py; tests/test_backend.py | Maintain regression coverage; scope is exactly this row. |
-| 6.10 | User and organization budgeting | P | backend/ledger.py; tests/test_backend.py | Finish requirement end-to-end and add acceptance evidence. |
+| 6.10 | User and organization budgeting | P | backend/postgres_ledger.py, tests/test_postgres_gateway.py, tests/test_quotas.py | Organization limits verified across tenants. Distinct users within a tenant require identity work. |
 | 6.11 | Reservation expiration/recovery | P | backend/ledger.py; tests/test_backend.py | Finish requirement end-to-end and add acceptance evidence. |
 | 6.12 | Append-only audit records | P | backend/ledger.py; tests/test_backend.py | Finish requirement end-to-end and add acceptance evidence. |
 | 6.13 | Paid pre-dispatch reservation | P | backend/ledger.py; tests/test_backend.py | Finish requirement end-to-end and add acceptance evidence. |
 | 6.14 | Delayed/unknown upstream billing handling | P | backend/ledger.py; tests/test_backend.py | Finish requirement end-to-end and add acceptance evidence. |
-| 6.15 | Daily spending limits | N | backend/ledger.py; tests/test_backend.py | Implement and verify original requirement. |
-| 6.16 | Monthly spending limits | N | backend/ledger.py; tests/test_backend.py | Implement and verify original requirement. |
-| 6.17 | PostgreSQL backend/migrations | N | backend/ledger.py; tests/test_backend.py | Implement and verify original requirement. |
-| 6.18 | Redis token bucket | N | backend/ledger.py; tests/test_backend.py | Implement and verify original requirement. |
-| 6.19 | Redis sliding window | N | backend/ledger.py; tests/test_backend.py | Implement and verify original requirement. |
-| 6.20 | Per-user/tenant distributed rate limits | N | backend/ledger.py; tests/test_backend.py | Implement and verify original requirement. |
+| 6.15 | Daily spending limits | V | backend/postgres_ledger.py, tests/test_postgres_gateway.py, tests/test_quotas.py | Verified for local PostgreSQL or SQLite accounting. |
+| 6.16 | Monthly spending limits | V | backend/postgres_ledger.py, tests/test_postgres_gateway.py, tests/test_quotas.py | Verified for local PostgreSQL or SQLite accounting. |
+| 6.17 | PostgreSQL backend/migrations | V | backend/postgres_ledger.py, tests/test_postgres_gateway.py, tests/test_quotas.py | Verified for local PostgreSQL or SQLite accounting. |
+| 6.18 | Redis token bucket | V | backend/rate_limit.py, experiments/reliability/redis.json | Tested with concurrent requests against local Valkey. User-specific limits and real TTL/failover tests remain open. |
+| 6.19 | Redis sliding window | V | backend/rate_limit.py, experiments/reliability/redis.json | Tested with concurrent requests against local Valkey. User-specific limits and real TTL/failover tests remain open. |
+| 6.20 | Per-user/tenant distributed rate limits | P | backend/rate_limit.py, experiments/reliability/redis.json | Tested with concurrent requests against local Valkey. User-specific limits and real TTL/failover tests remain open. |
 | 6.21 | Concurrency limits | N | backend/ledger.py; tests/test_backend.py | Implement and verify original requirement. |
 | 6.22 | Backpressure and overload protection | N | backend/ledger.py; tests/test_backend.py | Implement and verify original requirement. |
-| 6.23 | Deterministic distributed TTL tests | N | backend/ledger.py; tests/test_backend.py | Implement and verify original requirement. |
+| 6.23 | Deterministic distributed TTL tests | P | backend/rate_limit.py, experiments/reliability/redis.json | Tested with concurrent requests against local Valkey. User-specific limits and real TTL/failover tests remain open. |
 
 ## Phase 7 — Caching/performance
 
@@ -256,9 +256,9 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | ID | Requirement | Status | Evidence inspected | Remaining acceptance work |
 |---|---|---|---|---|
 | 11.01 | OpenTelemetry tracing | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.02 | Prometheus metrics | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.03 | Grafana dashboards | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.04 | Structured correlation-ID logs | N | backend/provider_health.py only | Implement and verify original requirement. |
+| 11.02 | Prometheus metrics | V | tests/test_telemetry.py, tests/test_ops_api.py, infra/monitoring/ | HTTP telemetry verified. Dashboard deployment verification pending. |
+| 11.03 | Grafana dashboards | U | tests/test_telemetry.py, tests/test_ops_api.py, infra/monitoring/ | HTTP telemetry verified. Dashboard deployment verification pending. |
+| 11.04 | Structured correlation-ID logs | V | tests/test_telemetry.py, tests/test_ops_api.py, infra/monitoring/ | HTTP telemetry verified. Dashboard deployment verification pending. |
 | 11.05 | Per-stage inference traces/metrics | N | backend/provider_health.py only | Implement and verify original requirement. |
 | 11.06 | Locust 10-client test | N | backend/provider_health.py only | Implement and verify original requirement. |
 | 11.07 | Locust 100-client test | N | backend/provider_health.py only | Implement and verify original requirement. |
@@ -268,7 +268,7 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | 11.11 | Soak tests | N | backend/provider_health.py only | Implement and verify original requirement. |
 | 11.12 | Burst tests | P | evaluation/load.py; experiments/load/asgi.json | ASGI pending tasks only; network Locust and sustained-load tests pending. |
 | 11.13 | Load failure-recovery tests | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.14 | Concurrent accounting tests | P | backend/provider_health.py only | Finish requirement end-to-end and add acceptance evidence. |
+| 11.14 | Concurrent accounting tests | V | backend/postgres_ledger.py, tests/test_postgres_gateway.py, tests/test_quotas.py | Verified for local PostgreSQL or SQLite accounting. |
 | 11.15 | Hardware attribution and upstream distinction | P | backend/provider_health.py only | Finish requirement end-to-end and add acceptance evidence. |
 
 ## Phase 12 — Infrastructure

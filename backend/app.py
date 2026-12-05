@@ -40,13 +40,17 @@ class Completion(BaseModel):
     response_format: dict | None = None
     cache: bool = False
 
-def create_app(db_path=None,keys=None,registry=None,limiter=None):
+def create_app(db_path=None,keys=None,registry=None,limiter=None,ledger=None):
     registry=registry or ModelRegistry.load()
     app=FastAPI(title='NexusRoute AI',version='0.1.0')
     app.add_middleware(BodyLimit)
     metrics=MetricsRegistry()
     app.add_middleware(MetricsMiddleware,registry=metrics)
-    ledger=Ledger(db_path or os.getenv('NEXUS_DB','nexusroute.sqlite3'))
+    if ledger is None and db_path is None and os.getenv('NEXUS_POSTGRES_DSN'):
+        from .postgres_ledger import PostgresLedger
+        ledger=PostgresLedger(os.environ['NEXUS_POSTGRES_DSN'])
+    if ledger is None:
+        ledger=Ledger(db_path or os.getenv('NEXUS_DB','nexusroute.sqlite3'))
     # Production requires explicit key configuration. Demo is offline-only.
     keys=keys if keys is not None else json.loads(os.getenv('NEXUS_API_KEYS','{"demo-key":"demo"}'))
     hashes={hashlib.sha256(k.encode()).hexdigest():v for k,v in keys.items()}
@@ -86,7 +90,7 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None):
     @app.get('/ready')
     async def ready():
         try:
-            with ledger.connect() as db: db.execute('SELECT 1 FROM accounts LIMIT 1')
+            ledger.ready()
         except Exception: raise HTTPException(503,'Accounting unavailable')
         return {'status':'ready'}
     @app.get('/v1/models')
@@ -134,8 +138,7 @@ def create_app(db_path=None,keys=None,registry=None,limiter=None):
         # Committed idempotency replay remains valid after response-cache expiry.
         replay=False
         if idempotency_key:
-            with ledger.connect() as db:
-                previous=db.execute('SELECT fingerprint,state FROM reservations WHERE tenant=? AND key=?',(tenant,idempotency_key)).fetchone()
+            previous=ledger.get_idempotency(tenant,idempotency_key)
             if previous:
                 if previous['fingerprint']!=fingerprint: raise HTTPException(409,'idempotency key payload mismatch')
                 replay=previous['state']=='committed'

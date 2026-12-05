@@ -11,3 +11,8 @@ Install `pip install -r requirements-distributed.txt`. Configure NEXUS_REDIS_URL
 Set a separate NEXUS_METRICS_TOKEN to expose administrator-only /metrics. infra/monitoring contains Prometheus/Grafana configuration for actual nexus_http_* metrics. Those services have not been deployed or verified here. Token secrets must be supplied through runtime secret management. No OpenTelemetry exporter is enabled.
 
 Operator quota configuration: Ledger.set_limits(tenant,daily_microusd=...,monthly_microusd=...). None disables that period limit. Budgets report current UTC quotas; reconciliation updates the original reservation periods. User-facing quota administration/RBAC remains pending.
+
+## PostgreSQL ledger
+Install `pip install -r requirements-distributed.txt` and set `NEXUS_POSTGRES_DSN` in the gateway environment before starting Uvicorn. Startup creates the `nexusroute` schema using `infra/postgres/001_ledger.sql`. Provision shared organizations and member tenant accounts with `PostgresLedger.provision_organization` and `provision(..., organization=...)` before the first gateway startup. Existing bindings are immutable. Gateway tenant provisioning preserves existing balances and organization membership. The default SQLite container image targets the laptop profile. PostgreSQL currently opens a synchronous connection per transaction.
+
+For integration tests, set `NEXUS_TEST_POSTGRES_DSN` to a disposable database with schema creation privileges and run `python -m unittest tests.test_postgres_gateway -v`. Each test creates and removes its own randomly named schema.

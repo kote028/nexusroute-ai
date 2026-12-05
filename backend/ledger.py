@@ -68,6 +68,14 @@ class Ledger:
                 yield db
         finally:
             db.close()
+    def ready(self):
+        with self.connect() as db:
+            db.execute('SELECT 1 FROM accounts LIMIT 1')
+
+    def get_idempotency(self, tenant, key):
+        with self.connect() as db:
+            return db.execute('SELECT fingerprint,state FROM reservations WHERE tenant=? AND key=?', (tenant,key)).fetchone()
+
     def provision(self, tenant, balance=1000000):
         with self.connect() as db: db.execute('INSERT OR IGNORE INTO accounts VALUES(?,?)',(tenant,balance))
     def reserve(self, tenant, key, fingerprint, amount):
