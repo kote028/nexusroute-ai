@@ -9,7 +9,7 @@ import uuid
 from typing import Literal
 from dataclasses import asdict
 from fastapi import FastAPI,Header,HTTPException,Depends
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, Response
 from pydantic import BaseModel,Field
 from .limits import BodyLimit
 from .reliability import Executor, Operation, CircuitBreaker
@@ -21,6 +21,8 @@ from .registry import ModelRegistry
 from .local_gateway import create_local_router
 from .optimization_api import create_optimization_router
 from .cache import ExactCache, response_key
+from .telemetry import MetricsRegistry, MetricsMiddleware, CONTENT_TYPE
+from .rate_limit import RateLimitUnavailable
 
 class Message(BaseModel):
     role: Literal['system','user','assistant']
@@ -38,10 +40,12 @@ class Completion(BaseModel):
     response_format: dict | None = None
     cache: bool = False
 
-def create_app(db_path=None,keys=None,registry=None):
+def create_app(db_path=None,keys=None,registry=None,limiter=None):
     registry=registry or ModelRegistry.load()
     app=FastAPI(title='NexusRoute AI',version='0.1.0')
     app.add_middleware(BodyLimit)
+    metrics=MetricsRegistry()
+    app.add_middleware(MetricsMiddleware,registry=metrics)
     ledger=Ledger(db_path or os.getenv('NEXUS_DB','nexusroute.sqlite3'))
     # Production requires explicit key configuration. Demo is offline-only.
     keys=keys if keys is not None else json.loads(os.getenv('NEXUS_API_KEYS','{"demo-key":"demo"}'))
@@ -57,7 +61,12 @@ def create_app(db_path=None,keys=None,registry=None):
         if not authorization.startswith('Bearer '): raise HTTPException(401,'Bearer authentication required')
         candidate=hashlib.sha256(authorization.removeprefix('Bearer ').encode()).hexdigest()
         for digest,tenant in hashes.items():
-            if hmac.compare_digest(candidate,digest): return tenant
+            if hmac.compare_digest(candidate,digest):
+                if limiter is not None:
+                    try: allowed=await limiter.allow(tenant)
+                    except RateLimitUnavailable: raise HTTPException(503,'Rate limiting unavailable') from None
+                    if not allowed: raise HTTPException(429,'Rate limit exceeded')
+                return tenant
         raise HTTPException(401,'Invalid API key')
     app.include_router(create_local_router(auth=auth, registry=registry, ledger=ledger))
     app.include_router(create_optimization_router(auth=auth, registry=registry, ledger=ledger))
@@ -66,6 +75,12 @@ def create_app(db_path=None,keys=None,registry=None):
         app.state.cache.invalidate_tenant(tenant)
         cache_epochs[tenant]+=1
         return {'invalidated':True}
+    @app.get('/metrics')
+    async def metrics_endpoint(authorization: str=Header(default='')):
+        token=os.getenv('NEXUS_METRICS_TOKEN','')
+        if not token or not hmac.compare_digest(authorization, 'Bearer '+token):
+            raise HTTPException(403,'Metrics administrator credential required')
+        return Response(metrics.render(),media_type=CONTENT_TYPE)
     @app.get('/health')
     async def health(): return {'status':'ok','mode':'offline-mock'}
     @app.get('/ready')
@@ -77,7 +92,7 @@ def create_app(db_path=None,keys=None,registry=None):
     @app.get('/v1/models')
     async def models(tenant=Depends(auth)): return {'object':'list','data':[{**m.as_dict(),'dispatch_enabled':m.available and ((m.provider in ('mock','deterministic-mock') and m.id in MODELS) or (m.provider=='ollama' and m.input_price_microusd_per_million==0 and m.output_price_microusd_per_million==0)), 'completion_endpoint':'/v1/local/chat/completions' if m.provider=='ollama' else '/v1/chat/completions'} for m in registry.list()]}
     @app.get('/api/budget')
-    async def budget(tenant=Depends(auth)): return ledger.summary(tenant)
+    async def budget(tenant=Depends(auth)): return {**ledger.summary(tenant),'quotas':ledger.quota_summary(tenant)}
     @app.get('/api/overview')
     async def overview(tenant=Depends(auth)):
         return {**ledger.summary(tenant),'providers':[{**health_state.snapshot('deterministic-mock'),'circuit_state':breaker.state}],'mode':'offline-mock'}

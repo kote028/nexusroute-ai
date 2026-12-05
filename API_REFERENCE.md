@@ -32,3 +32,5 @@ The playground model selector lists registered, available, zero-tariff local Oll
 
 ### Opt-in exact caching
 Send `cache: true` on a single mock completion. Cache keys include authenticated tenant scope, model configuration, response settings, message roles/content and prompt version. A cache hit commits a zero-cost ledger request with a new ID, zero inference usage and routing.cache_hit=true. Committed idempotency replay preserves its original result. `DELETE /api/cache` invalidates the authenticated tenant's entries. TTL is 60 seconds, storage is process-local and bounded. Adaptive and local-provider caching are not enabled; concurrent misses are not coalesced by this gateway integration.
+
+Operational endpoints: GET /api/budget now includes UTC quota usage and limits. GET /metrics requires a distinct administrator bearer token configured by NEXUS_METRICS_TOKEN. Optional Redis profile applies tenant-scoped limits during authentication (429 when exhausted, 503 if Redis unavailable). /health remains liveness; it does not assert Redis or all provider readiness.

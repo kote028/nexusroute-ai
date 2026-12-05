@@ -1,0 +1,23 @@
+{
+  "kind": "live-local-redis-compatible",
+  "server_version": "7.2.4",
+  "server_name": "Valkey 9.2.1 from server startup",
+  "results": [
+    {
+      "algorithm": "token_bucket",
+      "concurrent_attempts": 100,
+      "first_admitted": 10,
+      "after_1000ms_admitted": 1
+    },
+    {
+      "algorithm": "sliding_window",
+      "concurrent_attempts": 100,
+      "first_admitted": 10,
+      "after_1000ms_admitted": 10
+    }
+  ],
+  "limitations": [
+    "Injected clock tests Lua atomicity/refill, not wall-clock TTL expiration",
+    "Single local server; no Redis cluster or failover experiment"
+  ]
+}
