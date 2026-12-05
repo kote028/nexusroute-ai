@@ -1,0 +1,64 @@
+{
+  "transport": "loopback TCP, HTTP/1.1",
+  "backend": "one Uvicorn worker, SQLite, deterministic mock",
+  "generator": "Locust 2.39.1, HttpUser, one process on same host",
+  "method": "Each user waits for full spawn, then makes three sequential requests. Short synchronized bursts.",
+  "hardware": "Linux-7.3.6-arch1-1-x86_64-with-glibc2.44",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "fd_limit": 524288,
+  "max_child_rss_kib": 124632,
+  "results": [
+    {
+      "users": 10,
+      "requests": 30,
+      "failures": 0,
+      "p95_ms": 21.0,
+      "p99_ms": 25.0,
+      "rps": 757.8195746833613,
+      "commits": 30,
+      "spent_microusd": 180,
+      "pending": 0,
+      "driver_elapsed_s": 0.41600428499998543,
+      "exit_code": 0
+    },
+    {
+      "users": 100,
+      "requests": 300,
+      "failures": 0,
+      "p95_ms": 270.0,
+      "p99_ms": 300.0,
+      "rps": 883.0956498304399,
+      "commits": 300,
+      "spent_microusd": 1800,
+      "pending": 0,
+      "driver_elapsed_s": 0.7175917069999969,
+      "exit_code": 0
+    },
+    {
+      "users": 500,
+      "requests": 1500,
+      "failures": 0,
+      "p95_ms": 1200.0,
+      "p99_ms": 1300.0,
+      "rps": 1002.9266246002572,
+      "commits": 1500,
+      "spent_microusd": 9000,
+      "pending": 0,
+      "driver_elapsed_s": 1.97225466499998,
+      "exit_code": 0
+    },
+    {
+      "users": 1000,
+      "requests": 3000,
+      "failures": 0,
+      "p95_ms": 2300.0,
+      "p99_ms": 2600.0,
+      "rps": 1005.1628490235321,
+      "commits": 3000,
+      "spent_microusd": 18000,
+      "pending": 0,
+      "driver_elapsed_s": 3.525748098000008,
+      "exit_code": 0
+    }
+  ]
+}

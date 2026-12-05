@@ -1,0 +1,19 @@
+[2026-12-05 18:15:18,724] archlinux/INFO/locust.main: Starting Locust 2.39.1
+[2026-12-05 18:15:18,724] archlinux/INFO/locust.main: Run time limit set to 90 seconds
+[2026-12-05 18:15:18,725] archlinux/WARNING/locust.runners: Your selected spawn rate is very high (>100), and this is known to sometimes cause issues. Do you really need to ramp up that fast?
+[2026-12-05 18:15:18,725] archlinux/INFO/locust.runners: Ramping to 500 users at a rate of 500.00 per second
+[2026-12-05 18:15:18,738] archlinux/INFO/locust.runners: All users spawned: {"InferenceUser": 500} (500 total users)
+[2026-12-05 18:15:20,328] archlinux/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     /v1/chat/completions                                                            1500     0(0.00%) |    254       1    1368      6 | 1002.93        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      1500     0(0.00%) |    254       1    1368      6 | 1002.93        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     /v1/chat/completions                                                                    6     85    460    630    990   1200   1300   1300   1400   1400   1400   1500
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                              6     85    460    630    990   1200   1300   1300   1400   1400   1400   1500
+

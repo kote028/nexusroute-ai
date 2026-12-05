@@ -22,3 +22,23 @@ Reproduce: `python -m evaluation.load --requests 1000`. Raw results/hardware: ex
 | 1000 | 1000/1000 | 1367.74 | 436.56 | 0 |
 
 These are pending async tasks, not 1000 network connections. Synchronous SQLite serializes substantial work. Latency excludes waiting for the semaphore, but includes gateway/accounting work after admission. Single finite bursts have no confidence intervals and do not establish sustained production capacity, internal routing overhead or upstream model latency. Locust, sockets, resource saturation, burst/soak/failure recovery and repeated confidence-interval runs remain required.
+
+## Locust HTTP burst measurements
+One Uvicorn worker served mock arithmetic completions over loopback TCP to Locust 2.39.1 on the same host. Each user waited for its stage to finish spawning and then submitted three sequential requests. Each request returned `42` and cost six simulated microdollars. Timing includes the HTTP client, server, inference and SQLite accounting. The hardware and raw results are in `experiments/load/http/report.json`, with final Locust logs alongside it.
+
+| Spawned users | Requests | Errors | Requests/s | p95 ms | p99 ms |
+|---:|---:|---:|---:|---:|---:|
+| 10 | 30 | 0 | 758 | 21 | 25 |
+| 100 | 300 | 0 | 883 | 270 | 300 |
+| 500 | 1500 | 0 | 1003 | 1200 | 1300 |
+| 1000 | 3000 | 0 | 1005 | 2300 | 2600 |
+
+Every successful request had a committed ledger entry. Each stage ended with zero pending reservations. Throughput plateaued from 500 to 1000 users while tail latency rose. The experiment uses one burst per stage, so it supports no confidence interval or sustained-load capacity claim. Upstream LLM latency and internal routing overhead require separate measurements.
+
+Reproduction from the repository root uses Python 3.13 for the load generator and the installed backend environment for the launcher.
+
+```sh
+python3.13 -m venv /tmp/nexus-loadenv
+/tmp/nexus-loadenv/bin/pip install -r evaluation/http_load/requirements.txt
+LOCUST_BIN=/tmp/nexus-loadenv/bin/locust python evaluation/http_load/run.py
+```

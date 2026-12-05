@@ -4,7 +4,7 @@ Audit baseline: b41d464, independently reviewed 2026-12-04. Root-reviewed cache/
 
 Status: V = implemented and verified in the stated scope; P = partial; U = implemented but not fully verified; N = not implemented; B = external verification/resource blocker. Adapter contract tests do not qualify as integrated real-provider support. Original synthetic arithmetic does not satisfy diverse or real-model evaluation requirements.
 
-**Verified requirement completion: 71/269 = 26.4%.** Counts: V=71, P=89, U=8, N=95, B=6. Rows have unequal effort.
+**Verified requirement completion: 76/269 = 28.3%.** Counts: V=76, P=88, U=8, N=91, B=6. Rows have unequal effort.
 
 ## Phase 1 — Architecture/setup
 
@@ -260,13 +260,13 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | 11.03 | Grafana dashboards | U | tests/test_telemetry.py, tests/test_ops_api.py, infra/monitoring/ | HTTP telemetry verified. Dashboard deployment verification pending. |
 | 11.04 | Structured correlation-ID logs | V | tests/test_telemetry.py, tests/test_ops_api.py, infra/monitoring/ | HTTP telemetry verified. Dashboard deployment verification pending. |
 | 11.05 | Per-stage inference traces/metrics | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.06 | Locust 10-client test | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.07 | Locust 100-client test | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.08 | Locust 500-client test | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.09 | Locust 1000-client test | N | backend/provider_health.py only | Implement and verify original requirement. |
+| 11.06 | Locust 10-client test | V | evaluation/http_load/, experiments/load/http/report.json | Verified for synchronized loopback HTTP bursts with SQLite and deterministic mock inference. |
+| 11.07 | Locust 100-client test | V | evaluation/http_load/, experiments/load/http/report.json | Verified for synchronized loopback HTTP bursts with SQLite and deterministic mock inference. |
+| 11.08 | Locust 500-client test | V | evaluation/http_load/, experiments/load/http/report.json | Verified for synchronized loopback HTTP bursts with SQLite and deterministic mock inference. |
+| 11.09 | Locust 1000-client test | V | evaluation/http_load/, experiments/load/http/report.json | Verified for synchronized loopback HTTP bursts with SQLite and deterministic mock inference. |
 | 11.10 | Load resource/saturation/error/percentile report | P | evaluation/load.py; experiments/load/asgi.json | ASGI pending tasks only; network Locust and sustained-load tests pending. |
 | 11.11 | Soak tests | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.12 | Burst tests | P | evaluation/load.py; experiments/load/asgi.json | ASGI pending tasks only; network Locust and sustained-load tests pending. |
+| 11.12 | Burst tests | V | evaluation/http_load/, experiments/load/http/report.json | Verified for synchronized loopback HTTP bursts with SQLite and deterministic mock inference. |
 | 11.13 | Load failure-recovery tests | N | backend/provider_health.py only | Implement and verify original requirement. |
 | 11.14 | Concurrent accounting tests | V | backend/postgres_ledger.py, tests/test_postgres_gateway.py, tests/test_quotas.py | Verified for local PostgreSQL or SQLite accounting. |
 | 11.15 | Hardware attribution and upstream distinction | P | backend/provider_health.py only | Finish requirement end-to-end and add acceptance evidence. |
