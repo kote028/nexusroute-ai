@@ -1,10 +1,10 @@
 # Requirement-level completion matrix
 
-Audit baseline: b41d464, independently reviewed 2026-12-04. Concurrent later edits are excluded until reviewed. This is a granular engineering checklist, not an exhaustive mathematical partition of every sentence in the master prompt. Requirements have unequal effort. The denominator is fixed below; splitting rows later requires reporting denominator changes. Partial rows receive zero completion credit.
+Audit baseline: b41d464, independently reviewed 2026-12-04. Root-reviewed cache/training/load updates added 2026-12-05; the independent audit remains incomplete. This is a granular engineering checklist, not an exhaustive mathematical partition of every sentence in the master prompt. Requirements have unequal effort. The denominator is fixed below; splitting rows later requires reporting denominator changes. Partial rows receive zero completion credit.
 
 Status: V = implemented and verified in the stated scope; P = partial; U = implemented but not fully verified; N = not implemented; B = external verification/resource blocker. Adapter contract tests do not qualify as integrated real-provider support. Original synthetic arithmetic does not satisfy diverse or real-model evaluation requirements.
 
-**Verified requirement completion: 57/269 = 21.2%.** Counts: V=57, P=73, U=7, N=126, B=6. This replaces the unsupported 20–25% estimate for this checklist; it is not a percentage of engineering effort.
+**Verified requirement completion: 63/269 = 23.4%.** Counts: V=63, P=88, U=7, N=105, B=6. Rows have unequal effort; this is not an engineering-effort percentage.
 
 ## Phase 1 — Architecture/setup
 
@@ -58,21 +58,21 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | 3.04 | Cheapest-compatible routing | P | backend/providers.py; registry.py; ml/README.md | Finish requirement end-to-end and add acceptance evidence. |
 | 3.05 | Capability/context feature filtering | P | backend/providers.py; registry.py; ml/README.md | Finish requirement end-to-end and add acceptance evidence. |
 | 3.06 | Embedding semantic routing | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.07 | Trained ML routing | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
+| 3.07 | Trained ML routing | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
 | 3.08 | Confidence cascade | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.09 | Cost/latency multi-objective routing | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.10 | Seven-category trained complexity classifier | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.11 | Logistic Regression training/evaluation | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
+| 3.09 | Cost/latency multi-objective routing | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
+| 3.10 | Seven-category trained complexity classifier | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
+| 3.11 | Logistic Regression training/evaluation | V | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
 | 3.12 | XGBoost training/evaluation | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.13 | Neural network training/evaluation | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
+| 3.13 | Neural network training/evaluation | V | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
 | 3.14 | Semantic/input/structure/history features | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
 | 3.15 | Preference prediction trained on model outcomes | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.16 | Train/validation/held-out datasets | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.17 | Exact/near-duplicate leakage prevention | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.18 | Probability calibration | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.19 | Brier score | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.20 | Reliability diagrams | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
-| 3.21 | Expected calibration error | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
+| 3.16 | Train/validation/held-out datasets | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
+| 3.17 | Exact/near-duplicate leakage prevention | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
+| 3.18 | Probability calibration | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
+| 3.19 | Brier score | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
+| 3.20 | Reliability diagrams | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
+| 3.21 | Expected calibration error | P | ml/train_router.py; experiments/training/task-pilot/report.json; tests/test_training.py | Verified only for the documented authored task-classification pilot; live preference routing remains pending. |
 | 3.22 | Calibrated quality/confidence/escalation metadata | N | backend/providers.py; registry.py; ml/README.md | Implement and verify original requirement. |
 
 ## Phase 4 — Adaptive compute
@@ -148,18 +148,18 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 
 | ID | Requirement | Status | Evidence inspected | Remaining acceptance work |
 |---|---|---|---|---|
-| 7.01 | Exact response cache | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
+| 7.01 | Exact response cache | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
 | 7.02 | Embedding semantic cache | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
-| 7.03 | Configurable cache TTL | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
-| 7.04 | Request deduplication beyond idempotency | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
-| 7.05 | Cache invalidation | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
-| 7.06 | Model/prompt/permission/settings cache keys | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
-| 7.07 | Tenant-isolated response cache tests | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
+| 7.03 | Configurable cache TTL | P | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
+| 7.04 | Request deduplication beyond idempotency | P | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
+| 7.05 | Cache invalidation | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
+| 7.06 | Model/prompt/permission/settings cache keys | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
+| 7.07 | Tenant-isolated response cache tests | V | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
 | 7.08 | Opt-in semantic task allowlist | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
 | 7.09 | False semantic hit measurement | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
 | 7.10 | Provider-native prompt caching | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
-| 7.11 | Cache hit/memory/throughput/savings metrics | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
-| 7.12 | Bounded concurrent background execution | N | No response-cache implementation at audit baseline | Implement and verify original requirement. |
+| 7.11 | Cache hit/memory/throughput/savings metrics | P | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
+| 7.12 | Bounded concurrent background execution | P | backend/cache.py; tests/test_gateway_cache.py | Exact process-local mock caching only; semantic/distributed caching and gateway singleflight pending. |
 | 7.13 | Async processing and HTTP connection pooling | P | No response-cache implementation at audit baseline | Finish requirement end-to-end and add acceptance evidence. |
 | 7.14 | Database query optimization | P | No response-cache implementation at audit baseline | Finish requirement end-to-end and add acceptance evidence. |
 
@@ -264,9 +264,9 @@ Status: V = implemented and verified in the stated scope; P = partial; U = imple
 | 11.07 | Locust 100-client test | N | backend/provider_health.py only | Implement and verify original requirement. |
 | 11.08 | Locust 500-client test | N | backend/provider_health.py only | Implement and verify original requirement. |
 | 11.09 | Locust 1000-client test | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.10 | Load resource/saturation/error/percentile report | N | backend/provider_health.py only | Implement and verify original requirement. |
+| 11.10 | Load resource/saturation/error/percentile report | P | evaluation/load.py; experiments/load/asgi.json | ASGI pending tasks only; network Locust and sustained-load tests pending. |
 | 11.11 | Soak tests | N | backend/provider_health.py only | Implement and verify original requirement. |
-| 11.12 | Burst tests | N | backend/provider_health.py only | Implement and verify original requirement. |
+| 11.12 | Burst tests | P | evaluation/load.py; experiments/load/asgi.json | ASGI pending tasks only; network Locust and sustained-load tests pending. |
 | 11.13 | Load failure-recovery tests | N | backend/provider_health.py only | Implement and verify original requirement. |
 | 11.14 | Concurrent accounting tests | P | backend/provider_health.py only | Finish requirement end-to-end and add acceptance evidence. |
 | 11.15 | Hardware attribution and upstream distinction | P | backend/provider_health.py only | Finish requirement end-to-end and add acceptance evidence. |

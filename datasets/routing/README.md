@@ -1,0 +1,4 @@
+# Original task-routing pilot v1
+56 manually authored prompts, eight in each of seven task categories. Written for this repository and distributed under the repository MIT license. These are examples of *task classification*, not LLM answer-quality or preference labels. There are no external dataset dependencies.
+
+Each authored question has its own family identifier. The loader additionally groups normalized duplicates and high lexical-overlap examples before deterministic stratified splitting. No randomized slot substitutions or template variants are generated. Split membership and SHA256 are saved with the experiment. Vocabulary and feature scaling are fit on training only; temperature calibration and selection use validation only. Held-out evaluation runs after configuration selection. This small convenience sample is not representative of production traffic. Labels and family assignments require external review before research claims.

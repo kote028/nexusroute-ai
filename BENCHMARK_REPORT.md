@@ -10,3 +10,15 @@ Locally measured software smoke benchmark; provider responses and prices are sim
 The apparent 80% tariff reduction is constructed by identical mock capabilities and a 5:1 price ratio. It does NOT establish real inference savings or 95% quality retention. Degenerate bootstrap intervals describe this sampled synthetic dataset, not generalization confidence. In-process timings exclude HTTP, SQLite and real inference. No 1000-client test or live-provider benchmark has run.
 
 Hardware: Intel Core i7-1255U, 12 logical CPUs, Linux x86_64, Python 3.14.10. Exact platform, dataset SHA256, 500-replicate bootstrap configuration, raw responses and measurements are in experiments/offline/. Reproduce using the commands in evaluation/README.md. Benchmark tariff accounting differs from conservative gateway accounting and must not be combined with ledger spending.
+
+## In-process concurrency experiment (2026-12-05)
+Reproduce: `python -m evaluation.load --requests 1000`. Raw results/hardware: experiments/load/asgi.json. Four stages sent 1000 requests each through the actual ASGI gateway with mock providers and isolated SQLite databases.
+
+| Pending-task limit | Successful HTTP responses | Throughput req/s | p95 request ms | Unreleased reserved microUSD |
+|---|---:|---:|---:|---:|
+| 10 | 1000/1000 | 1441.90 | 4.47 | 0 |
+| 100 | 1000/1000 | 1398.43 | 50.19 | 0 |
+| 500 | 1000/1000 | 1397.16 | 211.90 | 0 |
+| 1000 | 1000/1000 | 1367.74 | 436.56 | 0 |
+
+These are pending async tasks, not 1000 network connections. Synchronous SQLite serializes substantial work. Latency excludes waiting for the semaphore, but includes gateway/accounting work after admission. Single finite bursts have no confidence intervals and do not establish sustained production capacity, internal routing overhead or upstream model latency. Locust, sockets, resource saturation, burst/soak/failure recovery and repeated confidence-interval runs remain required.

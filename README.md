@@ -7,7 +7,7 @@ An offline-first inference gateway prototype for exploring budget-constrained mo
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r ml/requirements.txt
 python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 In another terminal:

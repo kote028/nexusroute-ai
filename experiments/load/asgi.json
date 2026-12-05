@@ -1,0 +1,89 @@
+{
+  "kind": "simulated-mock-asgi-load",
+  "hardware": {
+    "platform": "Linux-7.3.6-arch1-1-x86_64-with-glibc2.44",
+    "python": "3.14.10",
+    "cpus": 12
+  },
+  "stages": [
+    {
+      "concurrency_limit": 10,
+      "requests": 1000,
+      "elapsed_seconds": 0.6935306680024951,
+      "requests_per_second": 1441.8973033740483,
+      "latency_ms": {
+        "p50": 3.8172780004970264,
+        "p95": 4.471365999052068,
+        "p99": 5.019609001465142
+      },
+      "status_counts": {
+        "200": 1000
+      },
+      "committed_requests": 1000,
+      "unreleased_reservations_microusd": 0,
+      "spent_microusd": 7890,
+      "remaining_microusd": 99992110
+    },
+    {
+      "concurrency_limit": 100,
+      "requests": 1000,
+      "elapsed_seconds": 0.7150863489987387,
+      "requests_per_second": 1398.4325129408446,
+      "latency_ms": {
+        "p50": 35.89619800186483,
+        "p95": 50.193086000945186,
+        "p99": 55.86585600030958
+      },
+      "status_counts": {
+        "200": 1000
+      },
+      "committed_requests": 1000,
+      "unreleased_reservations_microusd": 0,
+      "spent_microusd": 7890,
+      "remaining_microusd": 99992110
+    },
+    {
+      "concurrency_limit": 500,
+      "requests": 1000,
+      "elapsed_seconds": 0.7157351839996409,
+      "requests_per_second": 1397.1647927266097,
+      "latency_ms": {
+        "p50": 178.45359099737834,
+        "p95": 211.90294900225126,
+        "p99": 216.02229199925205
+      },
+      "status_counts": {
+        "200": 1000
+      },
+      "committed_requests": 1000,
+      "unreleased_reservations_microusd": 0,
+      "spent_microusd": 7890,
+      "remaining_microusd": 99992110
+    },
+    {
+      "concurrency_limit": 1000,
+      "requests": 1000,
+      "elapsed_seconds": 0.7311313930003962,
+      "requests_per_second": 1367.7432121964132,
+      "latency_ms": {
+        "p50": 353.78750000018044,
+        "p95": 436.56283100062865,
+        "p99": 442.023085000983
+      },
+      "status_counts": {
+        "200": 1000
+      },
+      "committed_requests": 1000,
+      "unreleased_reservations_microusd": 0,
+      "spent_microusd": 7890,
+      "remaining_microusd": 99992110
+    }
+  ],
+  "limitations": [
+    "No sockets, browser, TLS, connection pooling or real model inference",
+    "Concurrency is pending async tasks; synchronous SQLite work serializes the event loop",
+    "Not a Locust test, soak test or production capacity guarantee",
+    "Latency excludes semaphore queue wait; each stage has one finite burst"
+  ],
+  "max_process_rss_kib_linux": 96744
+}

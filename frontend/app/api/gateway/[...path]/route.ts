@@ -18,4 +18,4 @@ async function proxy(req:NextRequest,{params}:{params:Promise<{path:string[]}>})
  return new Response(res.body,{status:res.status,headers:{'Content-Type':res.headers.get('content-type')||'application/json','Cache-Control':'no-store','X-Accel-Buffering':'no'}});
  }catch{return Response.json({detail:'Gateway unavailable. Start the backend and check GATEWAY_URL.'},{status:502})}
 }
-export {proxy as GET,proxy as POST};
+export {proxy as GET,proxy as POST,proxy as DELETE};

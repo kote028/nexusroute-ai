@@ -1,0 +1,56 @@
+{"id": "mathematics-0", "group": "mathematics-authored-0", "task": "mathematics", "text": "Calculate the sum of 17 and 25."}
+{"id": "mathematics-1", "group": "mathematics-authored-1", "task": "mathematics", "text": "Find the derivative of x squared plus three x."}
+{"id": "mathematics-2", "group": "mathematics-authored-2", "task": "mathematics", "text": "Solve the equation 2x plus 7 equals 19."}
+{"id": "mathematics-3", "group": "mathematics-authored-3", "task": "mathematics", "text": "What is the probability of rolling two sixes?"}
+{"id": "mathematics-4", "group": "mathematics-authored-4", "task": "mathematics", "text": "Compute the area of a circle with radius four."}
+{"id": "mathematics-5", "group": "mathematics-authored-5", "task": "mathematics", "text": "Evaluate the integral of cosine x."}
+{"id": "mathematics-6", "group": "mathematics-authored-6", "task": "mathematics", "text": "How much is a 15 percent discount on 80 dollars?"}
+{"id": "mathematics-7", "group": "mathematics-authored-7", "task": "mathematics", "text": "Determine the determinant of a two by two identity matrix."}
+{"id": "coding-0", "group": "coding-authored-0", "task": "coding", "text": "Write a Python function to reverse a list."}
+{"id": "coding-1", "group": "coding-authored-1", "task": "coding", "text": "Debug this JavaScript loop that never terminates."}
+{"id": "coding-2", "group": "coding-authored-2", "task": "coding", "text": "Implement binary search in Rust."}
+{"id": "coding-3", "group": "coding-authored-3", "task": "coding", "text": "Explain why this SQL join produces duplicate rows."}
+{"id": "coding-4", "group": "coding-authored-4", "task": "coding", "text": "Create unit tests for a string parser."}
+{"id": "coding-5", "group": "coding-authored-5", "task": "coding", "text": "Refactor a recursive factorial function into an iterative implementation."}
+{"id": "coding-6", "group": "coding-authored-6", "task": "coding", "text": "Fix a TypeScript type error in a generic map function."}
+{"id": "coding-7", "group": "coding-authored-7", "task": "coding", "text": "Design a thread safe queue in Java."}
+{"id": "summarization-0", "group": "summarization-authored-0", "task": "summarization", "text": "Summarize this article about renewable energy in two sentences."}
+{"id": "summarization-1", "group": "summarization-authored-1", "task": "summarization", "text": "Condense the meeting transcript into key decisions."}
+{"id": "summarization-2", "group": "summarization-authored-2", "task": "summarization", "text": "Give a brief overview of this long research report."}
+{"id": "summarization-3", "group": "summarization-authored-3", "task": "summarization", "text": "Produce an executive summary of the quarterly update."}
+{"id": "summarization-4", "group": "summarization-authored-4", "task": "summarization", "text": "Reduce this customer interview to its main themes."}
+{"id": "summarization-5", "group": "summarization-authored-5", "task": "summarization", "text": "Provide a concise recap of the lecture notes."}
+{"id": "summarization-6", "group": "summarization-authored-6", "task": "summarization", "text": "Write a short abstract for the following technical document."}
+{"id": "summarization-7", "group": "summarization-authored-7", "task": "summarization", "text": "Distill the central argument of this essay."}
+{"id": "factual-0", "group": "factual-authored-0", "task": "factual", "text": "Who wrote Pride and Prejudice?"}
+{"id": "factual-1", "group": "factual-authored-1", "task": "factual", "text": "What is the capital city of Peru?"}
+{"id": "factual-2", "group": "factual-authored-2", "task": "factual", "text": "When did the first moon landing occur?"}
+{"id": "factual-3", "group": "factual-authored-3", "task": "factual", "text": "Which element has the chemical symbol Fe?"}
+{"id": "factual-4", "group": "factual-authored-4", "task": "factual", "text": "Where is Mount Kilimanjaro located?"}
+{"id": "factual-5", "group": "factual-authored-5", "task": "factual", "text": "Name the largest planet in the solar system."}
+{"id": "factual-6", "group": "factual-authored-6", "task": "factual", "text": "How many bones are in a typical adult human skeleton?"}
+{"id": "factual-7", "group": "factual-authored-7", "task": "factual", "text": "Who discovered penicillin?"}
+{"id": "extraction-0", "group": "extraction-authored-0", "task": "extraction", "text": "Extract all email addresses from this paragraph."}
+{"id": "extraction-1", "group": "extraction-authored-1", "task": "extraction", "text": "Return the invoice number and total from this receipt."}
+{"id": "extraction-2", "group": "extraction-authored-2", "task": "extraction", "text": "Identify the named people mentioned in the supplied passage."}
+{"id": "extraction-3", "group": "extraction-authored-3", "task": "extraction", "text": "Pull the publication date from this document header."}
+{"id": "extraction-4", "group": "extraction-authored-4", "task": "extraction", "text": "List every telephone number appearing in this message."}
+{"id": "extraction-5", "group": "extraction-authored-5", "task": "extraction", "text": "Retrieve the shipping address from the order text."}
+{"id": "extraction-6", "group": "extraction-authored-6", "task": "extraction", "text": "Find the product identifiers in these log lines."}
+{"id": "extraction-7", "group": "extraction-authored-7", "task": "extraction", "text": "Copy the company names from the attached biography."}
+{"id": "classification-0", "group": "classification-authored-0", "task": "classification", "text": "Classify this review as positive or negative."}
+{"id": "classification-1", "group": "classification-authored-1", "task": "classification", "text": "Label this email as spam or legitimate."}
+{"id": "classification-2", "group": "classification-authored-2", "task": "classification", "text": "Assign this support ticket to billing or technical help."}
+{"id": "classification-3", "group": "classification-authored-3", "task": "classification", "text": "Determine whether this sentence is a question or a statement."}
+{"id": "classification-4", "group": "classification-authored-4", "task": "classification", "text": "Categorize the news story as sports politics or business."}
+{"id": "classification-5", "group": "classification-authored-5", "task": "classification", "text": "Mark the following claim as an opinion or a fact."}
+{"id": "classification-6", "group": "classification-authored-6", "task": "classification", "text": "Choose the language of this sentence from French and Spanish."}
+{"id": "classification-7", "group": "classification-authored-7", "task": "classification", "text": "Tag this product description as clothing or electronics."}
+{"id": "logical_reasoning-0", "group": "logical_reasoning-authored-0", "task": "logical_reasoning", "text": "If every bird has wings and a robin is a bird, what follows?"}
+{"id": "logical_reasoning-1", "group": "logical_reasoning-authored-1", "task": "logical_reasoning", "text": "Alice is taller than Bob and Bob taller than Cara; who is shortest?"}
+{"id": "logical_reasoning-2", "group": "logical_reasoning-authored-2", "task": "logical_reasoning", "text": "A box is either red or blue and it is not blue. Deduce its color."}
+{"id": "logical_reasoning-3", "group": "logical_reasoning-authored-3", "task": "logical_reasoning", "text": "Can these premises all be true without contradiction?"}
+{"id": "logical_reasoning-4", "group": "logical_reasoning-authored-4", "task": "logical_reasoning", "text": "Find the next term in the pattern A C F J."}
+{"id": "logical_reasoning-5", "group": "logical_reasoning-authored-5", "task": "logical_reasoning", "text": "Three people make conflicting claims; determine which one can be honest."}
+{"id": "logical_reasoning-6", "group": "logical_reasoning-authored-6", "task": "logical_reasoning", "text": "If the alarm rings only when smoke is detected, does silence imply no smoke?"}
+{"id": "logical_reasoning-7", "group": "logical_reasoning-authored-7", "task": "logical_reasoning", "text": "Arrange five tasks given that each prerequisite must occur first."}
